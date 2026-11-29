@@ -26,7 +26,7 @@ UNESCO [丝绸之路世界遗产图件](https://whc.unesco.org/en/list/1442/maps
 
 ## JF-S06
 
-项目[寺观手册](../handbook/temples.md)及其中[西明寺东部院落资料](../handbook/sources.md#s29)、[盛唐图像](../handbook/sources.md#s05)。支持用门、墙、低矮附屋表现院落的类型层次，不证明荐福寺的房屋位置、数量或开间。檐口尺寸和屋顶形式均是项目选择。
+项目[公共建筑：宗教建筑](../handbook/public.md#religion)及其中[西明寺东部院落资料](../handbook/sources.md#s29)、[盛唐图像](../handbook/sources.md#s05)。支持用门、墙、低矮附屋表现院落的类型层次，不证明荐福寺的房屋位置、数量或开间。檐口尺寸和屋顶形式均是项目选择。
 
 ## JF-S07
 

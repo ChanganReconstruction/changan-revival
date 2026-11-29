@@ -1,8 +1,8 @@
 # 住宅、宅第与院落类型
 
-[手册入口](README.md) · [尺度参考](dimensions.md) · [通用构件](components.md) · [资料索引](sources.md)
+[手册入口](README.md) · [尺度参考](dimensions.md) · [构件与做法](detail.md) · [资料索引](sources.md)
 
-本页把“普通民居”“官员宅第”“高等级宅邸”和项目用的院落类型放在一起，方便先判断对象，再决定能画到哪一步。数字查[尺度参考](dimensions.md)，构件做法查[通用构件](components.md)，图版查[建模图版索引](modeling-references.md)。类型编号是项目工具，不是唐人称谓，也不是考古类型学分类。
+本页把“普通民居”“官员宅第”“高等级宅邸”和项目用的院落类型放在一起，方便先判断对象，再决定能画到哪一步。数字查[尺度参考](dimensions.md)，构件做法查[构件与做法](detail.md)，图版查[建模图版索引](modeling-references.md)。类型编号是项目工具，不是唐人称谓，也不是考古类型学分类。
 
 想先看类型，跳到[类型对照表](#matrix)；想核对依据，跳到[证据与限度](#evidence)；想直接搭体块，跳到[从史料到体块](#workflow)。
 
