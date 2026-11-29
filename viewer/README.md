@@ -258,11 +258,22 @@ AERIAL_DIST=1 LABELS=1 VIEWS=northwest,northeast,taiji,imperial,hanyuanDetail,xi
 
 ## 操作与样板入口
 
-**荐福寺庭院 · 本地样板**：仓库根目录放置 `jianfusi.mp4` 和 `古塔庭院_完整高斯高清漫游.html`，
-然后从根目录运行：
+**外部场景配置**：[`config/scenes.json`](config/scenes.json) 是唯一纳入 Git 的场景清单。
+每条记录填写实际的 `sceneUrl` 与可选的 `videoUrl`，不要求资源改名或搬迁。
+完整 HTTP(S) 地址直接使用；相对地址按 `ASSET_BASE_URL` 解析。
+从仓库根目录运行 `cp viewer/.env.example viewer/.env`，再修改不入库的 `viewer/.env`。
+例如清单中的 `jianfusi.html` 和 `jianfusi.mp4` 已在内网同一目录时，可以写：
+
+```dotenv
+ASSET_BASE_URL=http://10.15.22.3:8080/changan/
+```
+
+本地或 CDN 资源也使用同样的配置；本地文件须已通过 HTTP 提供，不能填写磁盘路径。
+脚本显式读取 `viewer/.env`，优先使用命令环境中的 `ASSET_BASE_URL`，缺省为 `/changan-assets/`。
+从仓库根目录运行：
 
 ```sh
-pnpm --filter viewer prepare:jianfusi
+pnpm --filter viewer prepare:assets
 pnpm preview:viewer
 ```
 
@@ -272,24 +283,17 @@ pnpm preview:viewer
 如果庭院仍在加载，保留视频末帧。任何时候都可以返回长安。
 城市和庭院均沿用原有机位；返回长安时回到点击前的城市视角。
 
-准备命令不改动原始资产，只在 `viewer/public/jianfusi-demo/` 生成带交接桥接的本地副本，
-原件和副本均由 Git 忽略。庭院是约 334 MB 的完整导出；若准备后执行 Vite 构建，
-该测试副本也会被复制进 `viewer/dist/`，不要把这份含大资产的本地构建当正式发布包。
+`prepare:assets` 只生成被 Git 忽略的 `viewer/public/assets.config.json`，不会读写任何视频或庭院文件。
+如果只需要更新已构建的产物，可运行 `pnpm --filter viewer prepare:assets --out dist/assets.config.json`，
+不必重新构建。`--env-file` 可显式指定配置文件，`--out` 和 `--env-file` 的相对路径以命令工作目录为准
+（通过 `pnpm --filter viewer` 执行时为 `viewer/`）。
+
+庭院页面需已包含首帧通知桥接；现有 `prepare:jianfusi` 仍是独立的样板制作工具，
+不属于配置流程。若之前已将其生成的大文件留在 `viewer/public/jianfusi-demo/`，
+Vite 构建仍按原规则复制该目录，不要把这种产物当正式发布包。
 启动开发服务器后，可从仓库根目录运行 `pnpm --filter viewer exec node tests/jianfusi-browser.mjs`
 用真实资产验证塔身点击、视频播放、完整模型交接和返回长安。
 
-**改用内网资源**：编辑 [`public/jianfusi.config.json`](public/jianfusi.config.json)，
-或直接编辑静态站点目录里的 `jianfusi.config.json`，然后刷新 Viewer，无需重新构建：
-
-```json
-{
-    "videoUrl": "http://10.15.22.3:8080/changan/jianfusi.mp4",
-    "courtyardUrl": "http://10.15.22.3:8080/changan/jianfusi.html"
-}
-```
-
-将 `prepare:jianfusi` 生成的 `courtyard.html` 上传为 `jianfusi.html`，不要直接上传原始庭院导出：
-生成版包含首帧通知，支持跨域交接。相对路径以配置文件所在目录为基准。
 资源服务器须允许 Viewer 嵌入庭院页面（如设置了 `Content-Security-Policy: frame-ancestors`
 或 `X-Frame-Options`，不要拦截 Viewer）；若 Viewer 用 HTTPS，资源也应使用 HTTPS，避免浏览器拦截混合内容。
 
