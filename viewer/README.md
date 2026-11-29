@@ -251,6 +251,7 @@ pnpm --filter viewer preview --port 4174
 不复制 `viewer/public/`，也不包含场景配置、视频或 3DGS。
 将压缩包解压到 HTTP 静态站点根目录，不直接双击 HTML；服务器无需安装 Node.js。
 要接入外部场景时，另按下节生成并部署 `assets.config.json`。
+完整的打包、Nginx 部署与验收命令见 [Viewer 静态部署](../doc/viewer-deployment.md)。
 
 若只验收鸟瞰和标注，构建后可让 Playwright 直接读取 `viewer/dist/`，无需启动服务：
 
