@@ -30,7 +30,7 @@
   box-shadow: 0 5px 20px #11161166;
 }
 
-#jianfusi-selection-title { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+#jianfusi-selection-title { margin: 0 0 10px; font-family: var(--font-atlas); font-size: 14px; font-weight: 600; }
 .jianfusi-actions {
   display: flex;
   gap: 6px;

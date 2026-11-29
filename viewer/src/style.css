@@ -1,7 +1,15 @@
-@import url('/fonts/source.css');
+@font-face {
+  font-family: "Changan Serif";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./assets/fonts/changan-serif.woff2") format("woff2");
+}
 
 :root {
-  font-family: "Changan Serif", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-atlas: "Changan Serif", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-ui: system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Changan Serif", sans-serif;
+  font-family: var(--font-atlas);
   color: #283e35;
   font-synthesis: none;
   --ink: #283e35;
@@ -14,6 +22,8 @@
 body { margin: 0; overflow: hidden; background: #d8d9c4; }
 button, select, a { -webkit-tap-highlight-color: transparent; }
 button, select { font: inherit; color: inherit; }
+button, select, .toolbar, .atlas-footer, dialog, .description, .story-meta,
+#loading small { font-family: var(--font-ui); }
 button { cursor: pointer; border: 0; background: none; }
 a { color: inherit; text-decoration: none; }
 button:focus-visible, a:focus-visible, select:focus-visible {
@@ -125,7 +135,7 @@ select { background: transparent; border: 0; outline: none; font-size: 10px; cur
 }
 .view-nav button:last-child::after { display: none; }
 .view-nav .nav-number { font: italic 11px Georgia, "Changan Serif", serif; opacity: .45; }
-.view-nav strong { font-size: 13px; letter-spacing: 2px; font-weight: 500; display: block; }
+.view-nav strong { font-family: var(--font-atlas); font-size: 13px; letter-spacing: 2px; font-weight: 500; display: block; }
 .view-nav small { display: block; font-size: 8px; color: #7c826c; margin-top: 7px; letter-spacing: 1.2px; }
 .view-nav button.active { color: var(--red); }
 .view-nav button.active::before {
@@ -134,13 +144,14 @@ select { background: transparent; border: 0; outline: none; font-size: 10px; cur
 .view-nav button:hover { background: #ffffff35; }
 .bottomline { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 8px; letter-spacing: 1px; }
 .bottomline b { margin: 0 7px; font-weight: 400; opacity: .5; }
-.bottomline button { font: 8px Arial, "Changan Serif", sans-serif; letter-spacing: 1.6px; }
+.bottomline button { font-size: 8px; letter-spacing: 1.6px; }
 .bottomline button span { margin-left: 7px; }
 .center-caption { color: #68735c; font-size: 9px; }
 #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .place-label {
   position: absolute; font-size: 12px; letter-spacing: 3px; white-space: nowrap;
-  color: #f8f0d5; text-shadow: 0 1px 4px #273a2e, 0 0 12px #273a2e88;
+  font-family: var(--font-atlas); font-weight: 500;
+  color: #fff4d8; text-shadow: 0 1px 2px #14261e, 0 0 5px #14261e, 0 0 12px #273a2eaa;
   transform: translate(-50%, -100%); padding-bottom: 30px; opacity: 0; transition: opacity .3s;
 }
 .place-label-visible { opacity: 1; }
@@ -185,7 +196,7 @@ dialog {
   max-width: 530px; width: calc(100% - 40px); box-shadow: 0 20px 120px #18231f66;
 }
 dialog::backdrop { background: #1b2e2a70; backdrop-filter: blur(6px); }
-dialog h2 { font-size: 30px; font-weight: 500; letter-spacing: 3px; margin: 22px 0; }
+dialog h2 { font-family: var(--font-atlas); font-size: 30px; font-weight: 500; letter-spacing: 3px; margin: 22px 0; }
 dialog h3 { font-size: 14px; font-weight: 500; }
 dialog p { font-size: 12px; line-height: 2; color: #65705d; }
 dialog hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }

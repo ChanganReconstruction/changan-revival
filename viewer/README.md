@@ -238,7 +238,7 @@ pnpm install --frozen-lockfile
 pnpm preview:viewer
 ```
 
-打包并本地预览生产版本：
+构建并本地预览生产版本：
 
 ```sh
 pnpm --filter viewer build
@@ -246,7 +246,11 @@ pnpm --filter viewer preview --port 4174
 ```
 
 依赖统一锁定在仓库根目录的 [`pnpm-lock.yaml`](../pnpm-lock.yaml)。
-生产部署将 `viewer/dist/` 整体放到静态 HTTP 服务，不直接双击 HTML；服务器无需安装 Node.js。
+只部署全城浏览页面时，从仓库根目录运行 `pnpm package:viewer`（需要 `tar`）。
+命令生成 `build/changan-viewer.tar.gz`，只包含页面、前端 JS/CSS、字体及许可证，
+不复制 `viewer/public/`，也不包含场景配置、视频或 3DGS。
+将压缩包解压到 HTTP 静态站点根目录，不直接双击 HTML；服务器无需安装 Node.js。
+要接入外部场景时，另按下节生成并部署 `assets.config.json`。
 
 若只验收鸟瞰和标注，构建后可让 Playwright 直接读取 `viewer/dist/`，无需启动服务：
 
@@ -621,6 +625,6 @@ SwiftShader软件GPU不能作为实体显卡帧率；本轮不是十八景全场
 - 本工作区原项目 `changan-voxel-city`：参考坊表、布局家族及经典景观，不沿用体素引擎。
 - 唐式木构资料：https://www.tup.tsinghua.edu.cn/upload/books/yz/072223-01.pdf
 - 城市轴线资料：https://www.tup.tsinghua.edu.cn/upload/books/yz/049086-01.pdf
-- Three.js：MIT；本地 [Noto Serif SC](https://github.com/google/fonts/tree/5026800714d07231937d92eb4cceabf06e05d74e/ofl/notoserifsc) 字体子集（400 字重，覆盖场景标签和界面用字）：SIL OFL 1.1，见 `public/fonts/OFL.txt`。
+- Three.js：MIT；本地 [Noto Serif SC](https://github.com/google/fonts/tree/5026800714d07231937d92eb4cceabf06e05d74e/ofl/notoserifsc) 字体子集（400–600 字重，用于标题、题记和地图地标）：SIL OFL 1.1，见 [`src/assets/fonts/OFL.txt`](src/assets/fonts/OFL.txt)。按钮、帮助和状态提示优先使用系统无衬线字体。
 
 未复制参考站城市模型或贴图；字体本地提供，其他图形均由程序生成，无运行时远程素材请求。

@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { parseArgs, parseEnv } from "node:util";
 import { resolveSceneAssets } from "../src/scene-assets.ts";
 
@@ -30,4 +30,6 @@ for (const id of Object.keys(scenes)) {
         new URL("https://viewer.example/assets.config.json"),
     );
 }
+if (values.out === undefined)
+    await mkdir(new URL("./", output), { recursive: true });
 await writeFile(output, `${JSON.stringify(config, null, 4)}\n`);

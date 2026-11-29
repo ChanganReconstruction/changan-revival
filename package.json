@@ -7,6 +7,7 @@
     },
     "scripts": {
         "preview:viewer": "pnpm --filter viewer dev --port 5174",
+        "package:viewer": "pnpm --filter viewer run package",
         "check": "biome check . && pnpm --filter viewer typecheck",
         "format": "biome format --write .",
         "render:ward": "node scripts/ward-render/render.ts",
