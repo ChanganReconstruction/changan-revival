@@ -292,9 +292,18 @@ pnpm preview:viewer
 不必重新构建。`--env-file` 可显式指定配置文件，`--out` 和 `--env-file` 的相对路径以命令工作目录为准
 （通过 `pnpm --filter viewer` 执行时为 `viewer/`）。
 
-庭院页面需已包含首帧通知桥接；现有 `prepare:jianfusi` 仍是独立的样板制作工具，
-不属于配置流程。若之前已将其生成的大文件留在 `viewer/public/jianfusi-demo/`，
-Vite 构建仍按原规则复制该目录，不要把这种产物当正式发布包。
+庭院页面需包含首帧通知桥接。如果只有原始 HTML，把它放到仓库根目录的
+[`scene-sources/`](../scene-sources/README.md)，然后从仓库根目录运行：
+
+```sh
+pnpm prepare:scene
+```
+
+命令递归扫描 `scene-sources/` 下的 HTML，按原文件名和子目录结构生成到 `build/scene-assets/`；
+不改原件、不处理视频，也不写入 `viewer/public/`。当前仅支持现有高斯漫游导出模板：
+已有输出会明确跳过；遇到不支持的文件会继续处理其他文件，最后返回失败状态并列出失败项。
+也可用 `--input` 和 `--output` 指定另一对目录或处理单个 HTML。发布时只上传需要的发布版 HTML，
+视频使用原文件或已有地址。
 启动开发服务器后，可从仓库根目录运行 `pnpm --filter viewer exec node tests/jianfusi-browser.mjs`
 用真实资产验证塔身点击、视频播放、完整模型交接和返回长安。
 
