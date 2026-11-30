@@ -45,6 +45,28 @@ export function damingPlinth(kit: LandmarkKit, x: number, z: number, w: number,
   damingMasonry(kit, 'damingBrick', x, z, w, d, y, h, tint);
 }
 
+export function damingContact(kit: LandmarkKit, x: number, z: number, w: number, d: number,
+  y: number, spread: number, opacity = 0.31) {
+  const position: number[] = [], color: number[] = [];
+  const rings = [[-.06, opacity], [spread * .25, opacity * .55], [spread, 0]];
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  for (const [distance, alpha] of rings) for (const [sx, sz] of corners) {
+    position.push(sx * (w / 2 + distance), 0, sz * (d / 2 + distance));
+    color.push(1, 1, 1, alpha);
+  }
+  const indices: number[] = [];
+  for (let row = 0; row < rings.length - 1; row++) for (let i = 0; i < 4; i++) {
+    const a = row * 4 + i, b = row * 4 + (i + 1) % 4;
+    indices.push(a, b, b + 4, a, b + 4, a + 4);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(color, 4));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  kit.batches.add(geometry, 'damingContact', x, y, z);
+}
+
 export function damingMasonry(kit: LandmarkKit, material: 'damingBrick' | 'damingPlaster',
   x: number, z: number, w: number, d: number, y: number, h: number, tint: string) {
   const geometry = boxGeometry(0, 0, 0, w, h, d);

@@ -11,7 +11,7 @@ export class CityActivity {
   private readonly root = new THREE.Object3D();
   private readonly part = new THREE.Object3D();
   private readonly matrix = new THREE.Matrix4();
-  private readonly color = new THREE.Color();
+  private readonly colors = new Map<string, THREE.Color>();
   private readonly frustum = new THREE.Frustum();
   private readonly bounds = new THREE.Sphere();
   private readonly pose: ActivityPose = { x: 0, z: 0, angle: 0, stride: 0, distance: 0, stopped: true };
@@ -147,7 +147,11 @@ export class CityActivity {
     this.part.updateMatrix();
     this.matrix.multiplyMatrices(this.root.matrix, this.part.matrix);
     mesh.setMatrixAt(mesh.count, this.matrix);
-    if (index < 5) mesh.setColorAt(mesh.count, this.color.set(tint));
+    if (index < 5) {
+      let color = this.colors.get(tint);
+      if (!color) this.colors.set(tint, color = new THREE.Color(tint));
+      mesh.setColorAt(mesh.count, color);
+    }
     mesh.count++;
   }
 

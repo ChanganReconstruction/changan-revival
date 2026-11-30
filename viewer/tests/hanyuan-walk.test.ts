@@ -35,7 +35,7 @@ test('不能直穿台基或殿身、越出宫墙、跨过折道护边或涉入�
   assert.equal(walkHeight({ x: 10, z: 116 }), undefined);
   const hall = stepOnWalkway({ x: 0, z: 35 }, 0, -60);
   assert.ok(hall.z > 24.9 && hall.z < 25.15);
-  assert.ok(stepOnWalkway({ x: 0, z: 35 }, 0, 80).z <= 40);
+  assert.ok(stepOnWalkway({ x: 0, z: 35 }, 0, 80).z < 39.3, '台面正栏挡住步行，折道出口仍开放');
   assert.ok(stepOnWalkway({ x: 104, z: 69 }, -50, 0).x > 101.8);
   assert.ok(stepOnWalkway({ x: 17, z: -236 }, 100, 0).x < 26);
   assert.ok(stepOnWalkway({ x: 60, z: -232 }, 0, 20).z < -229.5, '不能翻越桥栏');

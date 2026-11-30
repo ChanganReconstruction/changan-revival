@@ -178,6 +178,10 @@ export function createMaterials() {
     damingFacade: lambert('#ffffff', { map: damingTexture('facade'), side: THREE.DoubleSide }),
     damingPlaster: lambert('#ffffff', { map: damingTexture('plaster') }),
     damingGround: lambert('#ffffff', { map: damingTexture('courtGround') }),
+    damingContact: new THREE.MeshBasicMaterial({
+      color: '#2d3037', vertexColors: true, transparent: true, depthWrite: false, opacity: 0.88,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    }),
     wood: lambert('#805137'),
     vermilion: lambert('#b24b39'),
     dark: standard('#342c24'),

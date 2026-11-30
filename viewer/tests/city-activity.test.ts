@@ -19,10 +19,10 @@ test('行旅覆盖全城街网、南北城门、两市、宫院和曲江', () =>
   assert(routes.filter(({ id }) => id.startsWith('ward-')).length >= 60);
   assert.deepEqual(new Set(routes.map(({ kind }) => kind)),
     new Set(['walker', 'porter', 'guard', 'pack', 'cart', 'boat']));
-  assert(actors.length > 1200 && actors.length < 1500);
+  assert(actors.length > 3500 && actors.length < 4200);
   for (const side of [-1, 1]) {
-    assert(find(`market-lane-${side}-20`).count >= 25);
-    assert(find(`zhuque-foot-${side}`).count >= 30);
+    assert(find(`market-lane-${side}-20`).count >= 80);
+    assert(find(`zhuque-foot-${side}`).count >= 100);
     assert.equal(find(`zhuque-goods-${side}`).count, 7);
     assert(find(`market-shops-${side}-32.3`).pause > 5);
   }
@@ -35,7 +35,7 @@ test('行旅覆盖全城街网、南北城门、两市、宫院和曲江', () =>
 test('昼夜按区调整密度，夜间停市、停船，丹凤门仍有人值守', () => {
   const count = (hour: 'day' | 'night' | 'dawn') => actors.filter((actor) => activityPresent(actor, hour)).length;
   assert(count('day') > count('dawn') && count('dawn') > count('night'));
-  assert(count('night') > 0 && count('night') < count('day') * 0.13);
+  assert(count('night') >= 60 && count('night') <= 120);
   assert(actors.filter((actor) => actor.route.id.startsWith('market') || actor.route.kind === 'boat')
     .every((actor) => !activityPresent(actor, 'night')));
   assert.equal(actors.filter((actor) => actor.route.id.startsWith('danfeng-watch') &&
@@ -44,7 +44,7 @@ test('昼夜按区调整密度，夜间停市、停船，丹凤门仍有人值�
 
 test('往返沿同一路径连续运动，市场端点真实停留，守门人不移动', () => {
   const route = find('market-shops-1-32.3');
-  const actor = { ...actors.find((a) => a.route === route)!, phase: 0, speed: 2 };
+  const actor = { ...actors.find((a) => a.route === route)!, phase: 0, speed: 2, lateral: 0, pause: route.pause };
   const pose: ActivityPose = { x: 0, z: 0, angle: 0, stride: 0, distance: 0, stopped: false };
   const travel = route.length / actor.speed;
   activityPose(actor, travel / 2, pose);
@@ -60,6 +60,20 @@ test('往返沿同一路径连续运动，市场端点真实停留，守门人�
   activityPose(guard, 10000, pose);
   assert.deepEqual([pose.x, pose.z], guard.route.points[0]);
   assert(pose.stopped);
+});
+
+test('两市人流走在路宽内，且不会全部在折返点久停', () => {
+  const route = find('market-shops--1-32.3');
+  const group = actors.filter((actor) => actor.route === route);
+  assert(group.some((a) => a.lateral > 1) && group.some((a) => a.lateral < -1));
+  assert(group.some((a) => a.pause === route.pause) && group.some((a) => a.pause < 2));
+  const pose: ActivityPose = { x: 0, z: 0, angle: 0, stride: 0, distance: 0, stopped: false };
+  for (const actor of group) {
+    for (let time = 0; time < 120; time += 6) {
+      activityPose(actor, time, pose);
+      assert(Math.abs(pose.z - (261 - 32.3)) <= 3, '西市路宽六个单位');
+    }
+  }
 });
 
 test('舟船中心保留岸边和岛边余量，宫内行人始终在可步行地面', () => {

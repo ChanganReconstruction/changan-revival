@@ -36,7 +36,7 @@ const actorGroup = '全城动态 · 行人车马与曲江舟船';
 try {
   const { page, errors } = await open({ viewport: { width: 1120, height: 760 } }, 'hour=day');
   const first = await stats(page);
-  assert(first.activeActors > 320);
+  assert(first.activeActors > 1000);
   const version = await page.evaluate((name) =>
     window.__CHANGAN__.scene.getObjectByName(name).children[0].instanceMatrix.version, actorGroup);
   await page.waitForFunction(({ name, previous }) =>
@@ -47,8 +47,8 @@ try {
   assert.equal(animated.vegetationUploads, first.vegetationUploads);
   assert.equal(animated.shadowUpdates, first.shadowUpdates);
   await screenshot(page, 'activity-city');
-  for (const [view, minimum, boats] of [['market', 10, false], ['eastMarket', 10, false],
-    ['danfengStreet', 5, false], ['lake', 8, true]]) {
+  for (const [view, minimum, boats] of [['market', 60, false], ['eastMarket', 60, false],
+    ['danfengStreet', 20, false], ['lake', 20, true]]) {
     const before = (await stats(page)).renderedFrames;
     await page.evaluate((id) => window.__CHANGAN__.setView(id, true), view);
     await page.waitForFunction(({ min, frames, name, boat }) => {

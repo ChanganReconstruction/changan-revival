@@ -20,6 +20,7 @@ export interface ActivityRoute {
   surface: Surface;
   count: number;
   pause: number;
+  spread: number;
   pace: number;
   hours: readonly [number, number, number, number];
 }
@@ -35,8 +36,8 @@ export const ACTIVITY_PALETTE = ['#425b60', '#965d45', '#728067', '#aa8b63', '#5
 export function makeActivityRoutes(wards: Ward[]): ActivityRoute[] {
   const routes: ActivityRoute[] = [];
   function add(id: string, kind: ActivityKind, points: Point[], count: number,
-    { surface = 'street', hours = STREET, pause = 1.3, pace = 1.75, crowd = 1.4 }:
-    { surface?: Surface; hours?: ActivityRoute['hours']; pause?: number; pace?: number; crowd?: number } = {}) {
+    { surface = 'street', hours = STREET, pause = 1.3, pace = 1.75, crowd = 4, spread = 0 }:
+    { surface?: Surface; hours?: ActivityRoute['hours']; pause?: number; pace?: number; crowd?: number; spread?: number } = {}) {
     const ends = points.slice(1).reduce<number[]>((distances, [x, z], i) => {
       distances.push((distances.at(-1) ?? 0) + Math.hypot(x - points[i]![0], z - points[i]![1]));
       return distances;
@@ -47,11 +48,11 @@ export function makeActivityRoutes(wards: Ward[]): ActivityRoute[] {
     const schedule: ActivityRoute['hours'] = total === count
       ? hours : [hours[0], hours[1], hours[2], hours[3] * count / total];
     routes.push({ id, kind, points, ends, length: ends.at(-1) ?? 0,
-      count: total, surface, hours: schedule, pause, pace });
+      count: total, surface, hours: schedule, pause, spread, pace });
   }
 
   for (const side of [-1, 1]) {
-    add(`zhuque-foot-${side}`, 'walker', [[side * 13, -260], [side * 13, 690]], 20, { crowd: 1.7 });
+    add(`zhuque-foot-${side}`, 'walker', [[side * 13, -260], [side * 13, 690]], 20, { crowd: 5.6, spread: 3 });
     add(`zhuque-goods-${side}`, side < 0 ? 'cart' : 'pack',
       [[side * 5.5, -245], [side * 5.5, 680]], 7, { pace: 3.3 });
   }
@@ -97,13 +98,13 @@ export function makeActivityRoutes(wards: Ward[]): ActivityRoute[] {
     for (const offset of [-20, 20]) {
       add(`market-lane-${side}-${offset}`, 'walker',
         [[x + offset, 157], [x + offset, 367]], 17,
-        { surface: 0.38, hours: MARKET, pause: 5, pace: 1.5, crowd: 1.65 });
+        { surface: 0.38, hours: MARKET, pause: 5, pace: 1.5, crowd: 5, spread: 2.1 });
     }
     for (const offset of [-32.3, 32.3]) {
       const z = 261 + offset;
       add(`market-shops-${side}-${offset}`, 'walker', [[x - 55, z + 1.6], [x - 20, z + 1.6],
         [x + 20, z + 1.6], [x + 55, z + 1.6]], 16,
-      { surface: 0.39, hours: MARKET, pause: 8, pace: 1.35, crowd: 1.65 });
+      { surface: 0.39, hours: MARKET, pause: 8, pace: 1.35, crowd: 5, spread: 1.3 });
     }
     add(`market-goods-${side}`, side < 0 ? 'cart' : 'pack',
       [[x + 20, 161], [x + 20, 228.7], [x + 49, 228.7]], 3,
@@ -131,7 +132,7 @@ export function makeActivityRoutes(wards: Ward[]): ActivityRoute[] {
   for (const side of [-1, 1]) {
     const { x, z } = DANFENG_LAYOUT;
     add(`danfeng-avenue-${side}`, 'walker', [[x + side * 34, -486], [x + side * 34, -778]],
-      10, { surface: 0.19, hours: GATE });
+      10, { surface: 0.19, hours: GATE, crowd: 4.8, spread: 3 });
     add(`danfeng-passage-${side}`, 'guard', [[x + side * 40, z + 36], [x + side * 40, z - 49]],
       4, { surface: 0.16, hours: ALL_HOURS, pace: 1.2, pause: 4 });
     add(`danfeng-watch-${side}`, 'guard', [[x + side * 31, z - 30]], 1,
@@ -139,7 +140,7 @@ export function makeActivityRoutes(wards: Ward[]): ActivityRoute[] {
   }
   const palace = (id: string, kind: 'walker' | 'guard', points: Point[], count: number) =>
     add(id, kind, points.map(([x, z]) => [WALK_ORIGIN.x + x, WALK_ORIGIN.z + z]), count,
-      { surface: 'palace', hours: kind === 'guard' ? GATE : GARDEN, pace: 1.33, pause: 4, crowd: 1.15 });
+      { surface: 'palace', hours: kind === 'guard' ? GATE : GARDEN, pace: 1.33, pause: 4, crowd: 3.5 });
   palace('daming-outer-courts', 'guard', [[84, -27], [84, -160]], 5);
   palace('daming-rear-garden', 'walker', [[15, -180], [15, -228], [12, -259]], 4);
 
@@ -165,6 +166,8 @@ export interface ActivityActor {
   phase: number;
   speed: number;
   priority: number;
+  lateral: number;
+  pause: number;
   scale: number;
   tint: string;
 }
@@ -182,6 +185,9 @@ export function makeActivityActors(routes: ActivityRoute[]): ActivityActor[] {
       speed: route.pace * (route.kind === 'cart' ? 0.95 + rng() * 0.10 : 0.82 + rng() * 0.36),
       priority: (rank + rng()) / route.count, scale: 0.88 + rng() * 0.25,
       tint: ACTIVITY_PALETTE[Math.floor(rng() * ACTIVITY_PALETTE.length)]!,
+      lateral: route.spread * (2 * rng() - 1),
+      // 市集仅部分行人停足，避免所有人都挤在同一个折返点。
+      pause: route.spread && route.pause > 2 && i % 3 !== 0 ? route.pause * .18 : route.pause,
     }));
   });
 }
@@ -192,7 +198,7 @@ export function activityPresent(actor: ActivityActor, hour: Hour): boolean {
 
 export interface ActivityPose { x: number; z: number; angle: number; stride: number; distance: number; stopped: boolean }
 export function activityPose(actor: ActivityActor, time: number, pose: ActivityPose): void {
-  const { route, speed, phase } = actor;
+  const { route, speed, phase, pause, lateral } = actor;
   const first = route.points[0]!;
   if (!route.length) {
     pose.x = first[0]; pose.z = first[1]; pose.angle = first[0] < 520 ? -0.45 : 0.45;
@@ -202,7 +208,7 @@ export function activityPose(actor: ActivityActor, time: number, pose: ActivityP
     return;
   }
   const travel = route.length / speed;
-  const half = travel + route.pause;
+  const half = travel + pause;
   const t = (time + phase * half * 2) % (half * 2);
   const forward = t < half;
   const legTime = t % half;
@@ -218,9 +224,11 @@ export function activityPose(actor: ActivityActor, time: number, pose: ActivityP
   const turn = legTime >= travel ? Math.max(0, (legTime - half + 0.8) / 0.8) : 0;
   const heading = Math.atan2(b[0] - a[0], b[1] - a[1]);
   pose.angle = heading + (forward ? 0 : Math.PI) + Math.PI * turn;
-  if (route.points.length === 2 && route.surface === 'street') {
-    const margin = (route.kind === 'cart' ? 0.8 : route.kind === 'pack' ? 0.66 : 0.46)
-      * (forward ? 1 : -1) * Math.cos(turn * Math.PI);
+  if (lateral || (route.points.length === 2 && route.surface === 'street')) {
+    const lane = route.points.length === 2 && route.surface === 'street'
+      ? (route.kind === 'cart' ? 0.8 : route.kind === 'pack' ? 0.66 : 0.46)
+        * (forward ? 1 : -1) * Math.cos(turn * Math.PI) : 0;
+    const margin = lane + lateral;
     pose.x += Math.cos(heading) * margin;
     pose.z -= Math.sin(heading) * margin;
   }

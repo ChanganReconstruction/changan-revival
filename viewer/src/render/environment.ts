@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mountainGeometry, weiRiverGeometry } from '../world/regional-landscape.ts';
 import type { Materials } from './materials';
 import { groundColorAt } from '../world/land-colors.ts';
+import { damingLightWeight } from './palace-light.ts';
 
 function countrysideMap(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -64,6 +65,8 @@ export class Environment {
   private sky: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   hour: Hour = 'golden';
   private shadowKey = '';
+  private readonly coolerShade = new THREE.Color('#a9bed6');
+  private readonly warmStoneBounce = new THREE.Color('#9d8c7a');
 
   constructor(private scene: THREE.Scene, private materials: Materials) {
     scene.fog = new THREE.FogExp2('#c8bea2', 0.00019);
@@ -174,15 +177,23 @@ export class Environment {
 
   update(camera: THREE.Camera, target: THREE.Vector3) {
     this.sky.position.copy(camera.position);
-    const direction = PALETTES[this.hour].direction;
+    const palette = PALETTES[this.hour], direction = palette.direction;
     // 阴影聚焦当前观察区域；鸟瞰扩大覆盖，近景保留檐柱接触层次。
     const distance = camera.position.distanceTo(target);
+    const palace = this.hour === 'night' ? 0 : damingLightWeight(target.x, target.z, distance);
+    this.ambient.color.set(palette.ambient).lerp(this.coolerShade, palace * 0.66);
+    this.ambient.groundColor.set('#82908b').lerp(this.warmStoneBounce, palace * 0.75);
+    this.ambient.intensity = palette.ambientPower * (1 - palace * 0.39);
+    this.sun.intensity = palette.intensity * (1 + palace * 0.095);
+    // 近景阴影贴近墙脚；城景保持原偏移以避免大范围阴影斑驳。
+    const biasStep = Math.round(palace * 4);
+    this.sun.shadow.normalBias = 0.5 - biasStep * 0.075;
     const range = THREE.MathUtils.clamp(Math.ceil(distance * 0.48 / 12) * 12, 95, 1150);
     const step = Math.max(0.25, range / 256);
     const cx = Math.round(target.x / step) * step;
     const cy = Math.round(target.y / step) * step;
     const cz = Math.round(target.z / step) * step;
-    const key = `${this.hour}:${range}:${cx}:${cy}:${cz}`;
+    const key = `${this.hour}:${range}:${cx}:${cy}:${cz}:${biasStep}`;
     if (key === this.shadowKey) return false;
     this.shadowKey = key;
     const shadowCamera = this.sun.shadow.camera;

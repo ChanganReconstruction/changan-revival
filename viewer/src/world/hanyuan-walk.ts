@@ -1,10 +1,11 @@
 import { DAMING_SHIFT_Z } from './layout.ts';
 import { DAMING_COURTS, DAMING_COURT_EXIT, DAMING_SHORE_TURN_Z, DAMING_SIDE_STEPS, HANYUAN_APPROACH, HANYUAN_ORIGIN,
-  HANYUAN_STAIR_WIDTH } from './palace-approach.ts';
+  HANYUAN_STAIR_WIDTH, HANYUAN_TERRACE_RAILS } from './palace-approach.ts';
 import { DANFENG_LAYOUT } from './danfeng-gate.ts';
 import { LINDE_ENTRY } from './linde-complex.ts';
 import { sampleOutline, TAIYE_ORIGIN, TAIYE_OUTER } from './waterscape.ts';
 import { PENGLAI_WALK, penglaiHeight } from './taiye-walk.ts';
+import { DAMING_SIDE_HALLS } from './daming-court-design.ts';
 
 export type FootPoint = { x: number; z: number };
 
@@ -73,6 +74,7 @@ export function walkHeight({ x, z }: FootPoint): number | undefined {
     height = 10 + ay + t * (by - ay);
   }
   if (height !== undefined) return height;
+  if (HANYUAN_TERRACE_RAILS.some((rail) => a <= rail.x + .2 && Math.abs(z - rail.z) < .42)) return;
   if (z > 52) {
     if ([374, 666].some((cx) => [-765, -781, -797].some((cz) =>
       box(cx - HANYUAN_ORIGIN.x, cz - HANYUAN_ORIGIN.z, 1.5, 1.5)))) return;
@@ -83,7 +85,8 @@ export function walkHeight({ x, z }: FootPoint): number | undefined {
   if (Math.abs(x - 19) < 1.6 && Math.abs(z + 232) > 4.9 && Math.abs(z + 232) < 18) return;
   if (box(0, 0, 92, 49) || (a > 97.5 && a < 146.5 && z > 11.5 && z < 52.5)
     || (a > 117 && a < 127 && z > -18.5 && z < 32.5)
-    || (a > 55 && a < 124 && z > -17 && z < -7)) return;
+    || (a > 49 && a < 127 && z > -17 && z < -7)
+    || box(Math.sign(x) * 93, -12, 17, 14.4)) return;
   for (const { z: courtZ, width: w, depth: d, baseWidth, baseDepth, main } of DAMING_COURTS) {
     const cz = courtZ - HANYUAN_ORIGIN.z;
     const offset = z - cz;
@@ -100,6 +103,8 @@ export function walkHeight({ x, z }: FootPoint): number | undefined {
   }
   if (box(-118, -152, 95, 30) || box(-118, -110, 95, 37) || box(-118, -64, 56, 28)
     || box(-56, -277, 23, 17)) return;
+  if (DAMING_SIDE_HALLS.some(({ x: cx, z: cz, w, d }) =>
+    box(cx - HANYUAN_ORIGIN.x, cz - HANYUAN_ORIGIN.z, w, d))) return;
 
   if (a <= 63 && Math.abs(z) <= 36) return 16.2;
   if (a <= 67 && Math.abs(z) <= 40) return 16;
