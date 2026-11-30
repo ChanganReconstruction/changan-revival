@@ -31,11 +31,7 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 }
 #world { width: 100vw; height: 100dvh; display: block; outline: none; }
 #interface { position: fixed; inset: 0; pointer-events: none; transition: opacity .5s; }
-#interface::before {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(#eee9daed, #eee9da00 24%, #eee9da00 64%, #e8e3cebb);
-  pointer-events: none;
-}
+#interface::before { content: ""; position: absolute; pointer-events: none; }
 #interface button, #interface a, #interface select, .atlas, .view-story { pointer-events: auto; }
 .masthead {
   position: absolute; top: 35px; left: 38px; right: 38px;
@@ -50,9 +46,6 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 }
 .brand strong { font-size: 43px; letter-spacing: 10px; line-height: 1.15; font-weight: 600; }
 .brand small { display: block; font-size: 10px; letter-spacing: 6px; margin-top: 8px; }
-.edition { font-size: 11px; letter-spacing: 2px; opacity: .75; display: flex; align-items: center; gap: 13px; }
-.edition span { width: 5px; height: 5px; border-radius: 50%; background: var(--red); }
-.edition i { width: 27px; height: 1px; background: var(--line); }
 .header-actions { display: flex; align-items: center; gap: 20px; }
 .quiet-button { font-size: 12px; letter-spacing: 2px; }
 .quiet-button span { margin-left: 12px; }
@@ -67,12 +60,7 @@ button:focus-visible, a:focus-visible, select:focus-visible {
   position: absolute; left: 40px; bottom: 218px; width: 280px;
   isolation: isolate;
 }
-.view-story::before, .atlas::before {
-  content: ""; position: absolute; inset: -22px -24px; z-index: -1;
-  background: #f1ecdcdb; filter: blur(20px); pointer-events: none;
-}
 .atlas { isolation: isolate; }
-body.night .view-story::before, body.night .atlas::before { background: #14262bd6; }
 .eyebrow { display: flex; align-items: center; gap: 13px; font-size: 10px; letter-spacing: 2px; }
 .eyebrow > span:first-child { color: var(--red); font: italic 17px Georgia, "Changan Serif", serif; }
 .short-rule { width: 30px; height: 1px; background: var(--red); opacity: .7; }
@@ -103,18 +91,6 @@ body.night .view-story::before, body.night .atlas::before { background: #14262bd
 .map-ward.map-northern { cursor: default; }
 #map-target { fill: var(--red); stroke: #f1e3be; stroke-width: 15; pointer-events: none; }
 .atlas-footer { border-top: 1px solid var(--line); padding-top: 9px; font-size: 8px; }
-.explorer { position: absolute; left: 38px; right: 38px; bottom: 22px; }
-.toolbar { display: flex; justify-content: space-between; margin-bottom: 17px; font-size: 11px; }
-.time-control, .display-control { display: flex; align-items: center; gap: 19px; }
-.control-label { font-size: 9px; margin-right: 4px; opacity: .65; }
-.time-control button { padding: 5px 0; position: relative; opacity: .65; font-size: 11px; }
-.time-control button.active { opacity: 1; color: var(--red); }
-.time-control button.active::after {
-  content: ""; position: absolute; width: 3px; height: 3px; border-radius: 50%;
-  background: var(--red); bottom: -3px; left: 50%;
-}
-.display-control { gap: 23px; }
-.display-control button { padding: 0; font-size: 10px; letter-spacing: .7px; }
 .play-symbol { margin-right: 4px; }
 .toggle-dot { display: inline-block; width: 4px; height: 4px; margin-left: 5px; background: var(--red); }
 button[aria-pressed="false"] .toggle-dot { background: #7d8370; }
@@ -142,11 +118,6 @@ select { background: transparent; border: 0; outline: none; font-size: 10px; cur
   content: ""; position: absolute; top: -1px; left: 16px; right: 16px; height: 2px; background: var(--red);
 }
 .view-nav button:hover { background: #ffffff35; }
-.bottomline { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 8px; letter-spacing: 1px; }
-.bottomline b { margin: 0 7px; font-weight: 400; opacity: .5; }
-.bottomline button { font-size: 8px; letter-spacing: 1.6px; }
-.bottomline button span { margin-left: 7px; }
-.center-caption { color: #68735c; font-size: 9px; }
 #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .place-label {
   position: absolute; font-size: 12px; letter-spacing: 3px; white-space: nowrap;
@@ -186,11 +157,6 @@ select { background: transparent; border: 0; outline: none; font-size: 10px; cur
 #restore-ui kbd { margin-left: 10px; opacity: .5; }
 body.ui-hidden #interface { opacity: 0; visibility: hidden; }
 body.night { --ink: #e7dfc6; }
-body.night .masthead, body.night .compass, body.night .view-story,
-body.night .atlas, body.night .toolbar, body.night .bottomline { color: #e4dfca; }
-body.night .description, body.night .story-meta, body.night .center-caption { color: #c5cbb8; }
-body.night .view-story { text-shadow: 0 1px 10px #071c21; }
-body.night #interface::before { background: linear-gradient(#172b3440, transparent 35%, #12282b30); }
 dialog {
   color: #354333; background: #f2eddd; border: 1px solid #fff7e5; padding: 48px;
   max-width: 530px; width: calc(100% - 40px); box-shadow: 0 20px 120px #18231f66;
@@ -215,52 +181,237 @@ dialog small { display: block; font-size: 9px; line-height: 1.8; color: #85856f;
 .loading-line span { display: block; width: 40%; height: 100%; background: #9d4934; animation: loading 1.5s infinite ease-in-out; }
 @keyframes loading { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
 [hidden] { display: none !important; }
-@media (max-width: 1100px) {
-  .edition { display: none; }
-  .view-nav { padding: 0 5px; }
-  .view-nav button { padding: 19px 10px; gap: 7px; }
-  .view-nav strong { font-size: 12px; letter-spacing: 1px; }
-  .view-nav small { font-size: 7px; letter-spacing: 0; }
-  .display-control { gap: 13px; }
-  .center-caption { display: none; }
-}
-@media (max-width: 700px) {
-  .masthead { top: 22px; left: 20px; right: 20px; }
-  .brand strong { font-size: 32px; letter-spacing: 7px; }
-  .brand small { font-size: 8px; letter-spacing: 4px; }
-  .seal { width: 34px; height: 40px; font-size: 24px; }
-  .brand { gap: 12px; }
-  .header-actions { gap: 9px; }
-  .quiet-button { font-size: 10px; padding-right: 0; }
+/* Shared atlas: scene annotations at the edges; paper surfaces only when opened. */
+  #interface {
+    --edge: 24px;
+    --surface: #f6f2e6;
+    --field: #eee9da;
+    --text: #283e35;
+    --subtle: #5d6a5e;
+    --accent: #913e2d;
+    --stroke: #c9c7b7;
+    --shadow: 0 5px 22px #19271d24;
+    --edge-text: #fff4dd;
+    --edge-active: #ffe2a3;
+    --edge-shadow: 0 1px 2px #17251f, 0 1px 8px #17251f;
+    --bottom: max(14px, env(safe-area-inset-bottom));
+    --shortcut-rise: 0px;
+  }
+  body.night #interface {
+    --surface: #1e302c;
+    --field: #293d36;
+    --text: #f2ead6;
+    --subtle: #c9caba;
+    --accent: #ffb49a;
+    --stroke: #52665a;
+  }
+  #interface button:focus-visible, #interface select:focus-visible, #view-search:focus-visible,
+  #interface a:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+  #interface::before {
+    inset: auto 0 0; height: calc(125px + var(--shortcut-rise) + var(--bottom));
+    background: linear-gradient(transparent, #172520c7);
+  }
+  .masthead { top: var(--edge); left: var(--edge); right: var(--edge); justify-content: flex-start; gap: 10px; }
+  .masthead .brand {
+    gap: 10px; color: var(--edge-text); text-shadow: var(--edge-shadow);
+    border-radius: 5px; padding: 4px;
+  }
+  .seal { width: 33px; height: 37px; font-size: 23px; transform: rotate(-3deg); text-shadow: none; }
+  .brand strong { font-size: 30px; letter-spacing: 4px; }
+  .brand small { font-size: 9px; letter-spacing: 2px; margin-top: 4px; }
+  .header-actions {
+    position: absolute; right: 0; top: 0;
+    color: var(--edge-text); text-shadow: var(--edge-shadow); gap: 3px;
+  }
+  .header-actions button {
+    min-height: 42px; padding: 0 9px; font-size: 13px; border: 0;
+    border-radius: 5px; text-shadow: inherit;
+  }
+  .header-actions .quiet-button { padding: 0 9px; font-size: 12px; letter-spacing: 0; }
   .quiet-button span { display: none; }
-  .icon-button { width: 30px; height: 30px; font-size: 20px; }
-  .compass { right: 22px; top: 108px; transform: scale(.85); }
-  .view-story { left: 22px; bottom: 218px; width: 230px; }
-  .view-story h1 { font-size: 31px; margin-top: 12px; letter-spacing: 6px; }
-  .poem { font-size: 10px; margin-bottom: 12px; }
-  .description { font-size: 10px; }
-  .story-meta { margin-top: 12px; padding-top: 10px; font-size: 7px; }
-  .atlas { display: none; }
-  .explorer { left: 16px; right: 16px; bottom: 15px; }
-  .toolbar { flex-wrap: wrap; gap: 16px; margin-bottom: 15px; }
-  .time-control { width: 100%; justify-content: center; gap: 24px; }
-  .display-control { width: 100%; justify-content: space-between; gap: 8px; }
-  .quality-label { gap: 2px; }
-  .quality-label select { max-width: 64px; }
-  .view-nav { display: flex; overflow-x: auto; scrollbar-width: none; }
-  .view-nav button { flex: 0 0 116px; padding: 17px 11px; }
-  .view-nav button::after { top: 17px; bottom: 17px; }
-  .bottomline { font-size: 7px; letter-spacing: 0; }
-  .bottomline button { font-size: 6px; letter-spacing: 1px; }
-  .bottomline b { margin: 0 3px; }
-  .place-label { font-size: 10px; letter-spacing: 2px; }
+  .icon-button { display: grid; place-items: center; filter: drop-shadow(0 1px 2px #17251f); }
+  .compass {
+    top: 82px; right: var(--edge); width: 38px; padding: 5px 0;
+    color: var(--edge-text); text-shadow: var(--edge-shadow);
+  }
+  .compass div { font-size: 24px; line-height: 1; color: var(--edge-active); }
+  .compass small { display: none; }
+  .explorer { display: contents; }
+  .quick-guide {
+    position: absolute; left: var(--edge); bottom: var(--bottom);
+    display: flex; align-items: center; color: var(--edge-text); text-shadow: var(--edge-shadow);
+  }
+  .quick-scenes {
+    min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; pointer-events: auto;
+    overscroll-behavior-inline: contain;
+  }
+  .quick-guide button {
+    min-height: 44px; padding: 0 9px; flex: 0 0 auto; white-space: nowrap;
+    font: 500 13px var(--font-atlas); text-shadow: inherit; border-radius: 4px; position: relative;
+  }
+  .quick-scenes button.active { color: var(--edge-active); font-weight: 600; }
+  .quick-scenes button.active::after {
+    content: ""; position: absolute; height: 2px; width: 14px; background: var(--edge-active);
+    bottom: 7px; left: calc(50% - 7px);
+  }
+  .quick-guide .guide-toggle {
+    border-left: 1px solid #f8eedb60; margin-left: 5px; padding-left: 12px; color: var(--edge-active);
+  }
+  .scene-caption button {
+    min-height: 36px; min-width: 36px; padding: 0 8px; border-radius: 5px; font: 12px var(--font-ui);
+    text-shadow: inherit;
+  }
+  #interface :is(.header-actions, .quick-guide, .time-control, .scene-caption) button:focus-visible,
+  #interface .masthead a:focus-visible { outline-color: var(--edge-active); }
+  #interface button[data-panel][aria-expanded="true"],
+  #interface :is(.header-actions button, .scene-caption button, .quick-guide button, .time-choices button):hover {
+    background: #16271fc2; color: var(--edge-active);
+  }
+  #guide-panel, #settings-panel, .view-story, .atlas, #stats {
+    position: absolute; pointer-events: auto; background: var(--surface); color: var(--text);
+    border: 1px solid var(--stroke); border-radius: 10px; box-shadow: var(--shadow); z-index: 1;
+  }
+  #interface:not([data-open-panel="guide"]) #guide-panel,
+  #interface:not([data-open-panel="settings"]) #settings-panel,
+  #interface:not([data-open-panel="map"]) .atlas,
+  #interface:not([data-open-panel="story"]) .view-story { display: none; }
+  #settings-panel {
+    top: 51px; right: 0; display: flex; padding: 12px; gap: 9px;
+    min-width: 197px; flex-direction: column;
+  }
+  #settings-panel .quality-label { justify-content: space-between; padding: 4px; font-size: 12px; }
+  #settings-panel select {
+    background: var(--field); border: 1px solid var(--stroke); border-radius: 4px; padding: 4px;
+    font-size: 12px;
+  }
+  #settings-panel button { min-height: 36px; border-radius: 4px; font-size: 12px; text-align: left; padding: 0 4px; }
+  #stats { top: 78px; right: calc(var(--edge) + 207px); left: auto; min-width: 188px; }
+  #guide-panel {
+    left: var(--edge); bottom: calc(var(--bottom) + 52px); width: 300px;
+    height: min(632px, 100dvh - 143px);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .guide-heading { padding: 15px 15px 10px; border-bottom: 1px solid var(--stroke); }
+  .guide-heading strong { display: block; margin-bottom: 9px; font-size: 21px; font-weight: 600; letter-spacing: 2px; }
+  #close-guide { position: absolute; top: 5px; right: 8px; width: 44px; height: 44px; font-size: 24px; }
+  .guide-heading label { display: block; font: 12px var(--font-ui); color: var(--subtle); margin-bottom: 5px; }
+  #view-search {
+    pointer-events: auto; width: 100%; font: 13px var(--font-ui); padding: 8px 9px;
+    color: var(--text); background: var(--field); border: 1px solid var(--stroke); border-radius: 5px;
+  }
+  #view-search::placeholder { color: var(--subtle); }
+  .view-nav {
+    display: block; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain;
+    scroll-snap-type: none; backdrop-filter: none; background: none; border: 0; box-shadow: none;
+    padding: 3px 9px 10px; color: var(--text);
+  }
+  .guide-group h2 {
+    color: var(--subtle); font: 600 11px var(--font-ui); letter-spacing: 1px;
+    margin: 12px 9px 5px;
+  }
+  .view-nav button {
+    width: 100%; gap: 10px; border-radius: 5px; border-left: 2px solid transparent;
+    min-height: 40px; padding: 5px 8px;
+  }
+  .view-nav button > span:last-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; }
+  .view-nav strong { font-size: 14px; letter-spacing: .4px; }
+  .view-nav small { margin: 0; color: var(--subtle); font-size: 11px; letter-spacing: 0; }
+  .view-nav button::before, .view-nav button::after { display: none !important; }
+  .view-nav button:hover, .view-nav button.active { background: var(--field); }
+  .view-nav button.active { color: var(--accent); border-left-color: var(--accent); }
+  #view-empty { position: absolute; top: 112px; left: 16px; font: 13px var(--font-ui); color: var(--subtle); }
+  #guide-actions { padding: 8px 10px; border-top: 1px solid var(--stroke); }
+  #tour { min-height: 38px; padding: 7px 9px; border-radius: 5px; background: var(--field); font-size: 12px; width: 100%; }
+  .scene-caption, .time-control {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    color: var(--edge-text); text-shadow: var(--edge-shadow);
+  }
+  .scene-caption {
+    bottom: calc(var(--bottom) + var(--shortcut-rise) + 61px);
+    display: flex; align-items: center; gap: 3px; white-space: nowrap;
+  }
+  .scene-caption #current-scene {
+    text-align: center; min-width: 115px; font-size: 17px; font-weight: 600; letter-spacing: 1px;
+  }
+  .scene-caption :is(#previous-view, #next-view) { display: grid; place-items: center; }
+  .scene-caption button[data-panel="story"] { margin-left: 4px; border-left: 1px solid #f8eedb60; }
+  .time-control {
+    bottom: calc(var(--bottom) + var(--shortcut-rise)); width: max-content;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .sun-arc { display: block; width: 144px; height: 31px; overflow: visible; filter: drop-shadow(0 1px 2px #17251f); }
+  .sun-arc path { stroke: currentColor; fill: none; stroke-width: 1; }
+  .sun-arc .sun-horizon { opacity: .26; }
+  .sun-arc .sun-after { stroke-dasharray: 2 3; }
+  .sun-hit { fill: transparent; pointer-events: auto; cursor: pointer; }
+  @media (hover: hover) {
+    .sun-arc:hover .sun-track, .sun-arc:hover .sun-after { stroke: var(--edge-active); }
+  }
+  .sun-mark { fill: #e1a141; stroke: #fff1d6; stroke-width: 1; cx: 102px; cy: 13px; }
+  [data-current="dawn"] .sun-mark { cx: 22px; cy: 19px; }
+  [data-current="day"] .sun-mark { cx: 68px; cy: 4px; }
+  [data-current="night"] .sun-mark { cx: 148px; cy: 30px; fill: #263a42; }
+  .time-choices { display: flex; justify-content: center; }
+  .time-choices button {
+    min-width: 44px; min-height: 31px; padding: 0 8px; border-radius: 4px; font-size: 12px;
+    text-shadow: inherit; opacity: 1;
+  }
+  .time-choices button.active { color: var(--edge-active); text-decoration: underline; text-underline-offset: 4px; }
+  .time-choices button.active::after { display: none; }
+  .view-story {
+    left: 50%; transform: translateX(-50%);
+    bottom: calc(var(--bottom) + var(--shortcut-rise) + 106px);
+    width: min(374px, calc(100vw - 32px)); padding: 19px; text-shadow: none !important;
+    max-height: calc(100dvh - var(--shortcut-rise) - 184px); overflow: auto;
+  }
+  .view-story h1 { margin: 9px 0 6px; font-size: 28px; letter-spacing: 4px; }
+  .view-story .poem { margin-bottom: 10px; letter-spacing: 1px; }
+  .view-story .description { display: block; font-size: 12px; letter-spacing: 0; }
+  .view-story .description, .view-story .story-meta { color: var(--subtle); }
+  .view-story .story-meta { display: flex; margin-top: 12px; }
+  .atlas {
+    display: block; right: var(--edge); top: calc(var(--edge) + 54px); bottom: auto;
+    width: min(278px, calc(100vw - 2 * var(--edge))); padding: 14px; opacity: 1;
+  }
+  #minimap { width: 100%; height: auto; max-height: 58dvh; }
+  .atlas-title, .atlas-footer { font-size: 11px; }
+  .map-wall, .map-axis { pointer-events: none; }
+  body.night .map-wall { stroke: #adbaa3; }
+@media (max-width: 1100px) {
+  #interface { --shortcut-rise: 44px; }
+  .quick-guide { left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 16px); }
+  #guide-panel { left: 50%; transform: translateX(-50%); width: min(360px, calc(100vw - 24px)); }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  #interface { --edge: 10px; --bottom: max(4px, env(safe-area-inset-bottom)); }
+  .masthead .brand { gap: 6px; }
+  .brand strong { font-size: 25px; letter-spacing: 2px; }
+  .brand small { font-size: 8px; letter-spacing: 1px; }
+  .seal { width: 27px; height: 33px; font-size: 21px; }
+  .header-actions { gap: 0; }
+  .header-actions button { min-height: 44px; min-width: 44px; padding: 0 5px; font-size: 12px; }
+  .header-actions #fullscreen { display: none; }
+  #settings-panel { right: 0; }
+  #stats { top: 259px; right: var(--edge); }
+  #guide-panel { height: min(460px, 66dvh, 100dvh - 128px); }
+  .view-nav button, #tour { min-height: 44px; }
+  #view-search { font-size: 16px; }
+  .quick-guide button { padding-inline: 8px; font-size: 12px; }
+  .time-choices button { min-height: 44px; }
+  .sun-arc { width: 103px; height: 20px; margin-bottom: -4px; }
+  .scene-caption button { min-height: 44px; min-width: 44px; }
+  .scene-caption #current-scene { font-size: 16px; }
   dialog { padding: 35px 28px; }
 }
-@media (max-height: 650px) {
-  .view-story { bottom: 185px; }
-  .description, .story-meta { display: none; }
-  .atlas { display: none; }
-  .masthead { top: 20px; }
+@media (max-width: 700px) {
+  .place-label { font-size: 10px; letter-spacing: 2px; }
+}
+@media (max-height: 450px) {
+  .sun-arc { width: 100px; height: 18px; margin-bottom: -7px; }
+  #guide-panel { height: calc(100dvh - 112px); }
+  .guide-heading { padding-block: 8px; }
+  .guide-heading strong { font-size: 16px; margin-bottom: 4px; }
+  .compass { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

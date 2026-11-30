@@ -8,7 +8,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createMaterials } from './render/materials';
 import { Environment, type Hour } from './render/environment';
 import { createCity } from './world/city';
-import { CITY, CLASSIC_VIEWS, VIEWS, type Ward } from './world/layout';
+import { BASIN_ORBIT_LIMIT, CITY, CITY_ORBIT_LIMIT, VIEWS, type Ward } from './world/layout';
+import { adjacentView, matchesView, viewGroups, viewKeys } from './view-guide';
 import { DAMING_WALL, DANFENG_AVENUE, IMPERIAL, NORTHERN_WARDS, TAIJI } from './world/northern-layout';
 import { makeSceneLabels } from './world/landmark-labels';
 import { districtFor } from './world/districts';
@@ -87,7 +88,7 @@ async function start() {
   controls.enableDamping = true;
   controls.dampingFactor = 0.065;
   controls.minDistance = 20;
-  controls.maxDistance = 10000;
+  controls.maxDistance = CITY_ORBIT_LIMIT;
   controls.maxPolarAngle = Math.PI * 0.485;
   controls.minPolarAngle = 0.1;
   controls.zoomSpeed = 0.7;
@@ -184,12 +185,23 @@ async function start() {
     start: number; from: THREE.Vector3; to: THREE.Vector3;
     fromTarget: THREE.Vector3; toTarget: THREE.Vector3;
   } | null = null;
-  let activeView = 'city';
+  let activeView: string | undefined = 'city';
+  function syncOrbitLimit() {
+    const limit = activeView === 'basin' ? BASIN_ORBIT_LIMIT : CITY_ORBIT_LIMIT;
+    // 飞行或中途接管时留出当前位置，不瞬移；靠近后余量也随距离缩小。
+    controls.maxDistance = Math.max(limit, camera.position.distanceTo(controls.target));
+  }
   let touring = false;
   let lastTour = 0;
   let labelsEnabled = params.get('labels') !== '0';
-  const viewKeys: string[] = ['city', 'basin', ...CLASSIC_VIEWS, 'manor', 'artisan', 'craft'];
   const nav = $('#view-nav');
+  const desktop = matchMedia('(min-width: 901px) and (pointer: fine)');
+  const interfaceRoot = $('#interface');
+  const panels = [...document.querySelectorAll<HTMLButtonElement>('[data-panel]')];
+  const search = $<HTMLInputElement>('#view-search');
+  const tour = $('#tour');
+  const statsButton = $('#stats-button');
+  const touch = matchMedia('(pointer: coarse)');
   const jianfusiSelection = $('#jianfusi-selection');
   const jianfusiCard = $('.jianfusi-card');
   let selectionTap: { x: number; y: number; at: number } | undefined;
@@ -261,21 +273,83 @@ async function start() {
     if (start?.id === event.pointerId && Math.hypot(event.clientX - start.x, event.clientY - start.y) <= 6
       && hitsTower(event)) showJianfusiSelection(event.clientX, event.clientY);
   });
-  const navSubtitles: Record<string, string> = {
-    city: '盛唐全景', avenue: '都城中轴', palace: '大明宫阙', market: '西市棚肆',
-    pagoda: '慈恩浮图', lake: '城南园林', craft: '密居近赏', manor: '府第深院',
-    artisan: '作坊邸店', temple: '大兴善寺', eastMarket: '东市货院', qinglong: '高地寺阁',
-  };
-  for (const [index, id] of viewKeys.entries()) {
-    const view = VIEWS[id];
-    const button = document.createElement('button');
-    button.dataset.view = id;
-    const number = String(index + 1).padStart(2, '0');
-    button.innerHTML = `<span class="nav-number">${number}</span><span><strong>${view.name}</strong>`
-      + `<small>${navSubtitles[id] || view.subtitle.split(' · ')[0]}</small></span>`;
-    button.addEventListener('click', () => { setTour(false); setView(id); });
-    nav.append(button);
+  const guideGroups = viewGroups.map(({ name, scenes }) => {
+    const group = document.createElement('section');
+    group.className = 'guide-group';
+    const heading = document.createElement('h2');
+    heading.textContent = name;
+    group.append(heading);
+    const items = scenes.map(([id, places]) => {
+      const view = VIEWS[id];
+      const index = viewKeys.indexOf(id);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.view = id;
+      const number = String(index + 1).padStart(2, '0');
+      button.innerHTML = `<span class="nav-number">${number}</span><span><strong>${view.name}</strong>`
+        + `<small>${places.split(' ')[0]}</small></span>`;
+      button.addEventListener('click', () => chooseView(id));
+      group.append(button);
+      return { id, places, button };
+    });
+    nav.append(group);
+    return { group, items };
+  });
+  function filterViews() {
+    let any = false;
+    for (const { group, items } of guideGroups) {
+      for (const { id, places, button } of items) button.hidden = !matchesView(id, places, search.value);
+      group.hidden = items.every(({ button }) => button.hidden);
+      any ||= !group.hidden;
+    }
+    $('#view-empty').hidden = any;
   }
+  function showPanel(name?: string, restoreFocus = false) {
+    const previous = interfaceRoot.dataset.openPanel;
+    interfaceRoot.dataset.openPanel = name ?? '';
+    for (const button of panels) button.setAttribute('aria-expanded', String(button.dataset.panel === name));
+    if (previous === 'guide' && name !== 'guide') {
+      search.value = '';
+      filterViews();
+    }
+    if (restoreFocus && previous) panels.find((button) => button.dataset.panel === previous)?.focus();
+    if (name === 'guide') {
+      nav.querySelector('.active')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      (touch.matches ? $('#close-guide') : search).focus({ preventScroll: true });
+    }
+    if (name === 'map') {
+      const wards = $('#map-wards');
+      (wards.querySelector<SVGElement>('.selected') ?? wards.querySelector<SVGElement>('[tabindex="0"]'))
+        ?.focus({ preventScroll: true });
+    }
+  }
+  desktop.addEventListener('change', invalidate);
+  $('#close-guide').addEventListener('click', () => showPanel(undefined, true));
+  for (const button of panels) {
+    button.addEventListener('click', () => {
+      const name = button.dataset.panel;
+      showPanel(interfaceRoot.dataset.openPanel === name ? undefined : name);
+    });
+  }
+  search.addEventListener('input', () => {
+    filterViews();
+    nav.scrollTop = 0;
+  });
+  search.addEventListener('keydown', (event) => {
+    if (event.isComposing || event.key !== 'Enter') return;
+    event.preventDefault();
+    nav.querySelector<HTMLButtonElement>('button:not([hidden])')?.click();
+  });
+  function chooseView(id: string) {
+    showPanel(undefined, true);
+    setTour(false);
+    setView(id);
+  }
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.quick-scenes [data-view]')) {
+    button.addEventListener('click', () => chooseView(button.dataset.view!));
+  }
+  $('#previous-view').addEventListener('click', () => chooseView(adjacentView(activeView, -1)));
+  $('#next-view').addEventListener('click', () => chooseView(adjacentView(activeView, 1)));
   function setView(id: string, immediate = false) {
     const view = VIEWS[id];
     if (!view) return;
@@ -293,6 +367,7 @@ async function start() {
       flight = null;
       camera.position.copy(position);
       controls.target.copy(lookAt);
+      syncOrbitLimit();
       controls.update();
       city.batches.updateDetails(camera, quality);
     } else {
@@ -303,23 +378,23 @@ async function start() {
     }
     $('#view-number').textContent = String(viewKeys.indexOf(id) + 1).padStart(2, '0');
     $('#view-name').textContent = view.name;
+    $('#current-scene').textContent = view.name;
     $('#view-subtitle').textContent = view.subtitle;
     $('#view-description').textContent = view.description;
     document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((button) => {
       const active = button.dataset.view === id;
       button.classList.toggle('active', active);
       button.setAttribute('aria-current', active ? 'true' : 'false');
-      if (active) button.scrollIntoView({ block: 'nearest', inline: 'nearest',
-        behavior: immediate || reducedMotion ? 'instant' : 'smooth' });
     });
   }
   controls.addEventListener('start', () => {
+    if (interfaceRoot.dataset.openPanel) showPanel();
     clearJianfusiSelection();
     flight = null;
     setTour(false);
   });
   $('#home').addEventListener('click', (event) => {
-    event.preventDefault(); setTour(false); setView('city');
+    event.preventDefault(); chooseView('city');
   });
 
   function setHour(hour: Hour) {
@@ -328,6 +403,7 @@ async function start() {
     environment.setHour(hour);
     city.setNight(hour === 'night');
     document.body.classList.toggle('night', hour === 'night');
+    $('#time-panel').dataset.current = hour;
     document.querySelectorAll<HTMLButtonElement>('[data-hour]').forEach((button) => {
       const active = button.dataset.hour === hour;
       button.classList.toggle('active', active);
@@ -335,7 +411,12 @@ async function start() {
     });
   }
   document.querySelectorAll<HTMLButtonElement>('[data-hour]').forEach((button) => {
-    button.addEventListener('click', () => setHour(button.dataset.hour as Hour));
+    button.addEventListener('click', () => {
+      setHour(button.dataset.hour as Hour);
+    });
+  });
+  document.querySelectorAll<SVGRectElement>('[data-arc-hour]').forEach((zone) => {
+    zone.addEventListener('click', () => setHour(zone.dataset.arcHour as Hour));
   });
   const initialHour = params.get('hour') as Hour;
   if (['dawn', 'day', 'golden', 'night'].includes(initialHour)) setHour(initialHour);
@@ -347,7 +428,10 @@ async function start() {
     $('#tour').setAttribute('aria-pressed', String(enabled));
     $('#tour').innerHTML = enabled ? 'Ⅱ 暂停巡游' : '<span class="play-symbol">▷</span> 自动巡游';
   }
-  $('#tour').addEventListener('click', () => setTour(!touring));
+  tour.addEventListener('click', () => {
+    showPanel(undefined, true);
+    setTour(!touring);
+  });
   $('#toggle-labels').setAttribute('aria-pressed', String(labelsEnabled));
   $('#toggle-labels').addEventListener('click', () => {
     labelsEnabled = !labelsEnabled;
@@ -355,6 +439,7 @@ async function start() {
     $('#toggle-labels').setAttribute('aria-pressed', String(labelsEnabled));
   });
   function toggleInterface() {
+    if (interfaceRoot.dataset.openPanel) showPanel();
     const hidden = document.body.classList.toggle('ui-hidden');
     $('#restore-ui').hidden = !hidden;
   }
@@ -370,10 +455,21 @@ async function start() {
   $('#help-button').addEventListener('click', () => dialog.showModal());
   $('#close-help').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-  $('#stats-button').addEventListener('click', () => { $('#stats').hidden = !$('#stats').hidden; });
+  function showStats(visible: boolean) {
+    $('#stats').hidden = !visible;
+    statsButton.setAttribute('aria-pressed', String(visible));
+  }
+  statsButton.addEventListener('click', () => showStats($('#stats').hidden));
   addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === 'h' && !dialog.open) toggleInterface();
+    if (event.isComposing || event.defaultPrevented) return;
+    if (event.key.toLowerCase() === 'h' && !dialog.open
+      && !(event.target instanceof HTMLElement && event.target.closest('input, select, textarea, [contenteditable]'))
+      && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat) toggleInterface();
     if (event.key === 'Escape') {
+      if (interfaceRoot.dataset.openPanel && !dialog.open) {
+        event.preventDefault();
+        showPanel(undefined, true);
+      }
       clearJianfusiSelection();
       setTour(false);
     }
@@ -423,7 +519,7 @@ async function start() {
     const occupied: { x: number; y: number; width: number; near?: number }[] = [];
     const candidates: { label: typeof labels[number]; x: number; y: number; distance: number }[] = [];
     const labelRange = Math.max(250, camera.position.distanceTo(controls.target) * 4);
-    const detailBottom = innerHeight - (innerWidth <= 600 ? 175 : 145);
+    const detailBottom = innerHeight - (desktop.matches ? 90 : innerWidth <= 600 ? 175 : 145);
     for (const label of labels) {
       const distance = camera.position.distanceTo(label.position);
       if (distance >= Math.min(labelRange, label.near ?? Infinity)
@@ -435,8 +531,8 @@ async function start() {
       const y = (-projected.y * 0.5 + 0.5) * innerHeight - 9;
       const margin = Math.max(40, label.width / 2 + 5);
       if (projected.z < 1 && projected.z > -1 && x > margin && x < innerWidth - margin
-        && y > (label.near ? 126 : 150)
-        && y < (label.near ? detailBottom : innerHeight - 210)) {
+        && y > (desktop.matches ? 95 : label.near ? 126 : 150)
+        && y < (desktop.matches || label.near ? detailBottom : innerHeight - 210)) {
         candidates.push({ label, x, y, distance });
       }
     }
@@ -460,8 +556,10 @@ async function start() {
   }
 
   function inspectWard(ward: Ward) {
+    showPanel(undefined, true);
     clearJianfusiSelection();
     const profile = districtFor(ward);
+    activeView = undefined;
     setTour(false);
     invalidate();
     flight = {
@@ -472,6 +570,7 @@ async function start() {
     };
     $('#view-number').textContent = '坊';
     $('#view-name').textContent = profile.name;
+    $('#current-scene').textContent = profile.name;
     $('#view-subtitle').textContent = profile.feature;
     $('#view-description').textContent = '坊名沿用原项目坊表，部分为推定；'
       + '院落、道路与地标位置均经艺术化压缩，并非逐坊考古复原。';
@@ -530,7 +629,7 @@ async function start() {
   setView(params.get('view') || 'city', true);
   setQuality(quality);
   if (params.get('ui') === '0') toggleInterface();
-  if (params.get('stats') === '1') $('#stats').hidden = false;
+  if (params.get('stats') === '1') showStats(true);
   let lastStats = performance.now();
   let frames = 0;
   let ready = false;
@@ -567,14 +666,14 @@ async function start() {
       camera.position.copy(controls.target).add(direction);
     }
     if (touring && now - lastTour > 14000) {
-      const next = (viewKeys.indexOf(activeView) + 1) % viewKeys.length;
-      setView(viewKeys[next]); lastTour = now;
+      setView(adjacentView(activeView, 1)); lastTour = now;
     }
     // 相机目标限制在城域内，防止平移失控后只剩地平线。
     controls.target.x = THREE.MathUtils.clamp(controls.target.x, -1100, 1100);
     controls.target.z = THREE.MathUtils.clamp(controls.target.z, -1200, 1000);
     controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0, 90);
     camera.position.y = Math.max(camera.position.y, 4);
+    syncOrbitLimit();
     controls.update();
     // 阻尼仍逐帧推进，但静止城市不重复提交 GPU，也不重复生成阴影。
     if (!renderRequested && !benchmark) {

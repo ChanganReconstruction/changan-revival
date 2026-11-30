@@ -312,8 +312,12 @@ pnpm prepare:scene
 或 `X-Frame-Options`，不要拦截 Viewer）；若 Viewer 用 HTTPS，资源也应使用 HTTPS，避免浏览器拦截混合内容。
 
 左键旋转、滚轮缩放、右键平移；触屏单指旋转，双指缩放或平移。
-底部景观条可横向滚动；`H` 隐藏/恢复界面，`Esc` 停止巡游。
-点击右下角 `THREE.JS · LOW POLY` 显示性能信息。
+全城默认从东南斜望，普通游览限制最大观察距离而不限制海拔；「山川形胜」保留较远的缩放范围。
+
+桌面和手机共用底部常用景点、上一景／下一景和日弧。日弧指示当前所选时辰，
+可点日弧或下方的四个档位切换，不是连续时间轴。手机窄屏可横划快捷景点，末尾「全部景点」始终可见。
+「全部景点」展开分类目录，可搜景名或地名；点选后收起目录并飞至景点。
+右上「设置」包含画质、渲染比例和性能信息；`H` 隐藏或恢复界面，`Esc` 收起面板并停止巡游。
 
 ```text
 ?view=city&q=medium
@@ -328,7 +332,7 @@ pnpm prepare:scene
 
 经典景观入口：`mingde / avenue / hengjie / palace / hanyuanTop / taiye / xingqing / market /
 eastMarket / pagoda / xiaoyanta / qinglong / temple / wardGate / lane / lake / jinguang / curfew`。
-桌面小地图可点选坊区或使用键盘聚焦后按 Enter 查看；手机使用底部景观条。
+右上「舆图」可点选坊区，或使用键盘聚焦后按 Enter 查看。
 时辰：`dawn / day / golden / night`；画质：`low / medium / high`。
 渲染比例：`scale=1 / .85 / .7`（也接受 `0.85 / 0.7`），画质切换不重置比例。
 只减少三维缓冲像素，地名和界面不参与缩放。

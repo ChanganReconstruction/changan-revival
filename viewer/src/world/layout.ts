@@ -87,6 +87,9 @@ export interface ViewPreset {
   target: [number, number, number];
 }
 
+export const CITY_ORBIT_LIMIT = 4400;
+export const BASIN_ORBIT_LIMIT = 6500;
+
 export const VIEWS: Record<string, ViewPreset> = {
   basin: {
     name: '山川形胜', subtitle: '南山北渭 · 方位示意',
@@ -148,7 +151,7 @@ export const VIEWS: Record<string, ViewPreset> = {
   city: {
     name: '万国长安', subtitle: '一城烟火 · 万里来朝',
     description: '千百家似围棋局，十二街如种菜畦。以里坊为经纬，望见盛唐都城的恢宏秩序。',
-    position: [1500, 1250, 1900], target: [0, 0, -120],
+    position: [1550, 1020, 1970], target: [0, 0, -120],
   },
   avenue: {
     name: '天街纵目', subtitle: '天街九陌 · 晨光初上',
