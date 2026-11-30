@@ -104,6 +104,7 @@
           <span id="current-scene" aria-live="polite">万国长安</span>
           <button type="button" id="next-view" aria-label="下一景"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" /></svg></button>
           <button type="button" data-panel="story" aria-controls="scene-story" aria-expanded="false">说明</button>
+          <button type="button" id="walk-enter" aria-controls="ground-walk" hidden>步行游览</button>
         </div>
         <div class="time-control" id="time-panel" role="group" aria-label="选择时辰" data-current="golden">
           <svg class="sun-arc" viewBox="0 0 160 36" aria-hidden="true">
@@ -127,6 +128,16 @@
       <div id="stats" hidden></div>
     </div>
     <button id="restore-ui" hidden>显 示 界 面 <kbd>H</kbd></button>
+    <section id="ground-walk" aria-label="大明宫步行游览" hidden>
+      <div class="walk-guide">
+        <strong>大明宫 · 步行游览</strong>
+        <div class="walk-route"><span id="walk-arrow" aria-hidden="true">↑</span><span id="walk-direction" role="status"></span></div>
+      </div>
+      <button type="button" id="walk-exit">返回俯览 <kbd>Esc</kbd></button>
+      <p class="walk-hint walk-keyboard">WASD / 方向键移动 · 拖动转头 · Q / E 左右转</p>
+      <p class="walk-hint walk-touch">左侧摇杆移动 · 拖动画面转头</p>
+      <div id="walk-stick" aria-hidden="true"><span></span></div>
+    </section>
     <div id="jianfusi-selection" hidden>
       <span class="jianfusi-marker" aria-hidden="true"></span>
       <section class="jianfusi-card" aria-labelledby="jianfusi-selection-title">
@@ -145,6 +156,7 @@
       <p>下方可直接切换常用景点和四种时辰。「全部景点」可按景名或地名查找，也可启动自动巡游。「H」隐去界面，Esc 停止巡游。</p>
       <p>靠近地标可见建筑名称；「地名」可开关标注。「舆图」可点选各坊，「暮鼓夜禁」可看开明坊样板门的昼夜开合。</p>
       <p>点小雁塔塔身或画面中的「小雁塔」地标名称即可选中；再点「进入庭院」才播放短片。</p>
+      <p>切到含元殿或太液池景点后，可选「步行游览」，探索大明宫的前朝与后苑。</p>
       <hr />
       <h3>关于这座长安</h3>
       <p>以开元—天宝为年代意象，参考长安里坊、宫城和两市。坊名沿用原项目表，部分为推定；尺度、位置与院落均作艺术化压缩，并非逐坊考古复原。</p>

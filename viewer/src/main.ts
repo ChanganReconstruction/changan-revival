@@ -16,6 +16,8 @@ import { districtFor } from './world/districts';
 import { parseRenderScale, renderDimensions, type RenderScale } from './render/resolution';
 import { PAGODAS } from './world/temple-pagodas';
 import { createJianfusiDemo } from './jianfusi-demo';
+import { createGroundWalk } from './ground-walk';
+import { WALK_ENTRIES } from './world/hanyuan-walk';
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string): T => {
   const element = document.querySelector<T>(selector);
@@ -197,6 +199,41 @@ async function start() {
   const nav = $('#view-nav');
   const desktop = matchMedia('(min-width: 901px) and (pointer: fine)');
   const interfaceRoot = $('#interface');
+  const walkEnter = $<HTMLButtonElement>('#walk-enter');
+  const walking = createGroundWalk(canvas, camera, $('#ground-walk'), invalidate, leaveWalk);
+  let overview: { position: THREE.Vector3; target: THREE.Vector3; near: number; fov: number } | undefined;
+  walkEnter.addEventListener('click', () => {
+    if (walking.active || jianfusi.active || walkEnter.hidden) return;
+    showPanel();
+    clearJianfusiSelection();
+    setTour(false);
+    flight = null;
+    overview = { position: camera.position.clone(), target: controls.target.clone(), near: camera.near, fov: camera.fov };
+    controls.enabled = false;
+    interfaceRoot.inert = true;
+    document.body.classList.add('ground-walking');
+    camera.near = 0.18;
+    camera.fov = 62;
+    camera.updateProjectionMatrix();
+    walking.start(activeView ?? 'palace');
+  });
+  function leaveWalk() {
+    if (!overview) return;
+    walking.stop();
+    camera.position.copy(overview.position);
+    controls.target.copy(overview.target);
+    camera.near = overview.near;
+    camera.fov = overview.fov;
+    camera.updateProjectionMatrix();
+    overview = undefined;
+    controls.enabled = true;
+    syncOrbitLimit();
+    controls.update();
+    interfaceRoot.inert = false;
+    document.body.classList.remove('ground-walking');
+    walkEnter.focus({ preventScroll: true });
+    invalidate();
+  }
   const panels = [...document.querySelectorAll<HTMLButtonElement>('[data-panel]')];
   const search = $<HTMLInputElement>('#view-search');
   const tour = $('#tour');
@@ -258,7 +295,7 @@ async function start() {
     return raycaster.ray.intersectsBox(towerBounds);
   }
   canvas.addEventListener('pointerdown', (event) => {
-    tap = event.isPrimary && event.button === 0 && hitsTower(event)
+    tap = !walking.active && event.isPrimary && event.button === 0 && hitsTower(event)
       ? { id: event.pointerId, x: event.clientX, y: event.clientY } : undefined;
   });
   canvas.addEventListener('pointermove', (event) => {
@@ -353,9 +390,11 @@ async function start() {
   function setView(id: string, immediate = false) {
     const view = VIEWS[id];
     if (!view) return;
+    leaveWalk();
     clearJianfusiSelection();
     if (id === 'curfew') setHour('night');
     activeView = id;
+    walkEnter.hidden = !Object.hasOwn(WALK_ENTRIES, id);
     document.querySelectorAll('[data-ward].selected').forEach((item) => {
       item.classList.remove('selected');
     });
@@ -461,7 +500,7 @@ async function start() {
   }
   statsButton.addEventListener('click', () => showStats($('#stats').hidden));
   addEventListener('keydown', (event) => {
-    if (event.isComposing || event.defaultPrevented) return;
+    if (walking.active || event.isComposing || event.defaultPrevented) return;
     if (event.key.toLowerCase() === 'h' && !dialog.open
       && !(event.target instanceof HTMLElement && event.target.closest('input, select, textarea, [contenteditable]'))
       && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat) toggleInterface();
@@ -560,6 +599,7 @@ async function start() {
     clearJianfusiSelection();
     const profile = districtFor(ward);
     activeView = undefined;
+    walkEnter.hidden = true;
     setTour(false);
     invalidate();
     flight = {
@@ -650,7 +690,8 @@ async function start() {
   function frame(now: number) {
     requestAnimationFrame(frame);
     if (document.hidden || jianfusi.active) { previousFrame = now; return; }
-    const delta = Math.min((now - previousFrame) / 1000, 0.05);
+    const elapsed = (now - previousFrame) / 1000;
+    const delta = Math.min(elapsed, 0.05);
     previousFrame = now;
     if (flight) {
       const t = Math.min((now - flight.start) / 2200, 1);
@@ -668,13 +709,16 @@ async function start() {
     if (touring && now - lastTour > 14000) {
       setView(adjacentView(activeView, 1)); lastTour = now;
     }
-    // 相机目标限制在城域内，防止平移失控后只剩地平线。
-    controls.target.x = THREE.MathUtils.clamp(controls.target.x, -1100, 1100);
-    controls.target.z = THREE.MathUtils.clamp(controls.target.z, -1200, 1000);
-    controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0, 90);
-    camera.position.y = Math.max(camera.position.y, 4);
-    syncOrbitLimit();
-    controls.update();
+    if (walking.active) walking.update(Math.min(elapsed, 0.2));
+    else {
+      // 相机目标限制在城域内，防止平移失控后只剩地平线。
+      controls.target.x = THREE.MathUtils.clamp(controls.target.x, -1100, 1100);
+      controls.target.z = THREE.MathUtils.clamp(controls.target.z, -1200, 1000);
+      controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0, 90);
+      camera.position.y = Math.max(camera.position.y, 4);
+      syncOrbitLimit();
+      controls.update();
+    }
     // 阻尼仍逐帧推进，但静止城市不重复提交 GPU，也不重复生成阴影。
     if (!renderRequested && !benchmark) {
       if (!stats.idle) { stats.idle = true; updateStatsPanel(); }
@@ -684,7 +728,7 @@ async function start() {
     lastRendered = now;
     renderRequested = false;
     stats.idle = false;
-    if (environment.update(camera, controls.target)) renderer.shadowMap.needsUpdate = true;
+    if (environment.update(camera, walking.active ? camera.position : controls.target)) renderer.shadowMap.needsUpdate = true;
     city.batches.updateDetails(camera, quality);
     city.vegetation.update(camera, innerHeight, quality);
     const foliage = city.vegetation.stats;
@@ -695,7 +739,7 @@ async function start() {
     stats.instances = city.batches.instances + foliage.near * 2 + foliage.middle + foliage.far;
     // 按需绘制时不能等下一帧纠正投影，切镜头后先同步相机矩阵。
     camera.updateMatrixWorld();
-    updateLabels();
+    if (!walking.active) updateLabels();
     const angle = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
     $('#compass-needle').style.transform = `rotate(${-angle}rad)`;
     $('#map-target').setAttribute('cx', String(controls.target.x));

@@ -181,6 +181,37 @@ dialog small { display: block; font-size: 9px; line-height: 1.8; color: #85856f;
 .loading-line span { display: block; width: 40%; height: 100%; background: #9d4934; animation: loading 1.5s infinite ease-in-out; }
 @keyframes loading { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
 [hidden] { display: none !important; }
+body.ground-walking :is(#interface, #labels, #restore-ui) { visibility: hidden; }
+body.ground-walking #world { cursor: grab; touch-action: none; }
+body.ground-walking #world:active { cursor: grabbing; }
+#ground-walk { position: fixed; inset: 0; z-index: 7; color: #fff4df; pointer-events: none; }
+.walk-guide, #walk-exit, .walk-hint {
+  position: absolute; background: #252b27ed; border: 1px solid #f8eedb60; border-radius: 6px;
+}
+.walk-guide { top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); padding: 10px 13px; }
+.walk-route { display: flex; gap: 7px; align-items: center; margin-top: 5px; font-size: 12px; }
+#walk-arrow { display: inline-grid; place-items: center; width: 18px; height: 18px; color: #ffcc92; font-size: 18px; }
+#walk-exit {
+  top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+  min-height: 44px; padding: 0 12px; color: inherit; pointer-events: auto;
+}
+#walk-exit:hover { background: #414840; }
+#walk-exit:focus-visible { outline: 2px solid #ffcc92; outline-offset: 2px; }
+#walk-exit kbd { font: inherit; font-size: .8em; opacity: .75; }
+.walk-hint { bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  padding: 7px 12px; margin: 0; white-space: nowrap; font-size: 12px; }
+.walk-touch, #walk-stick { display: none; }
+@media (pointer: coarse) {
+  .walk-keyboard, #walk-exit kbd { display: none; }
+  .walk-touch, #walk-stick { display: block; }
+  #walk-stick {
+    pointer-events: auto; touch-action: none; position: absolute; display: grid; place-items: center;
+    left: max(16px, env(safe-area-inset-left)); bottom: max(60px, calc(env(safe-area-inset-bottom) + 46px));
+    width: 96px; height: 96px; border: 1px solid #f8eedb99; border-radius: 50%; background: #252b278c;
+  }
+  #walk-stick span { width: 36px; height: 36px; border-radius: 50%; background: #fff4dfaa;
+    transform: translate(var(--stick-x, 0), var(--stick-y, 0)); pointer-events: none; }
+}
 /* Shared atlas: scene annotations at the edges; paper surfaces only when opened. */
   #interface {
     --edge: 24px;
@@ -335,6 +366,8 @@ dialog small { display: block; font-size: 9px; line-height: 1.8; color: #85856f;
   }
   .scene-caption :is(#previous-view, #next-view) { display: grid; place-items: center; }
   .scene-caption button[data-panel="story"] { margin-left: 4px; border-left: 1px solid #f8eedb60; }
+  #interface .scene-caption #walk-enter { background: #7a392f; color: #fff4df; padding-inline: 10px; white-space: nowrap; }
+  #interface .scene-caption #walk-enter:hover { background: #984b3b; }
   .time-control {
     bottom: calc(var(--bottom) + var(--shortcut-rise)); width: max-content;
     display: flex; flex-direction: column; align-items: center;

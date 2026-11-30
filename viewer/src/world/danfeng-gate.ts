@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boxGeometry, roofGeometry, type PrototypePart } from './architecture.ts';
 import type { LandmarkKit } from './landmark-kit.ts';
 import { DANFENG_AVENUE } from './northern-layout.ts';
+import { damingFinish, damingMasonry, damingPlinth } from './daming-surfaces.ts';
 
 // 五门道与墩台长宽比来自考古综述；楼身层高、柱网、屋盖是可替换的推定层。
 export const DANFENG_LAYOUT = {
@@ -97,12 +98,15 @@ export function createDanfengGate(kit: LandmarkKit): void {
   block('stone', plan.x, 0.35, plan.z, 130, 0.7, 56);
   // 六座实心门墩夹出五道真实贯通门洞；不以黑色贴片冒充洞口。
   for (const dx of plan.pierCenters) {
-    block('stone', plan.x + dx, 1.35, plan.z, plan.pierWidth, 1.3, plan.depth);
-    block('vermilion', plan.x + dx, 7.35, plan.z, plan.pierWidth, 10.7, plan.depth);
+    const x = plan.x + dx;
+    damingPlinth(kit, x, plan.z, plan.pierWidth, plan.depth, 1.35, 1.3, '#c8bdab');
+    damingMasonry(kit, 'damingPlaster', x, plan.z, plan.pierWidth, plan.depth, 7.12, 10.24, '#bb826c');
+    block('wood', x, 12.47, plan.z, plan.pierWidth, 0.46, plan.depth, 0, '#8c6650');
   }
-  block('vermilion', plan.x, 13.85, plan.z, 108, 2.3, plan.depth);
+  damingMasonry(kit, 'damingPlaster', plan.x, plan.z, 108, plan.depth, 13.85, 2.3, '#b9816d');
+  block('wood', plan.x, 14.9, plan.z, 108.2, 0.18, plan.depth + 0.1, 0, '#a0795e');
   block('paving', plan.x, 15.08, plan.z, 120, 0.16, 52);
-  for (const part of danfengTowerPrototype()) {
+  for (const part of damingFinish(danfengTowerPrototype(), true)) {
     batches.add(part.geometry, part.material, plan.x, plan.floor, plan.z,
       1, 1, 1, 0, part.tint);
   }

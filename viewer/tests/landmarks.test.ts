@@ -36,7 +36,7 @@ function recordPalaces() {
 test('太液池后苑与龙池园路分处不同标高，路径与池岸树干不落入两池', () => {
   const { geometry, trees } = recordPalaces();
   const walks = geometry.filter(({ material }) => material === 'paving');
-  assert.equal(walks.filter(({ z }) => z === DAMING_SHIFT_Z).length, 2);
+  assert.equal(walks.filter(({ z }) => z === DAMING_SHIFT_Z).length, 3);
   assert.equal(walks.filter(({ z }) => z === 0).length, 2);
   for (const [cx, cz, outline] of [
     [626, -1090 + DAMING_SHIFT_Z, TAIYE_OUTLINE],
@@ -68,7 +68,7 @@ test('太液池后苑与龙池园路分处不同标高，路径与池岸树干�
 test('两处宫苑用独立曲岸水面，池水不被完整地基盖住', () => {
   const { blocks, ponds, geometry } = recordPalaces();
   assert.equal(ponds.length, 0, '不得退回椭圆盘池塘');
-  const allWater = geometry.filter((part) => part.material === 'water');
+  const allWater = geometry.filter((part) => ['water', 'taiyeWater'].includes(part.material));
   assert.equal(allWater.length, 3, '两池外新增一段龙首西支，不把水道当第三座池');
   const water = allWater.filter((part) => part.shape.userData.channel !== 'longshou');
   assert.equal(water.length, 2);
@@ -85,18 +85,59 @@ test('两处宫苑用独立曲岸水面，池水不被完整地基盖住', () =>
     && Math.abs(600 - x) < w / 2 && Math.abs(-1147 + DAMING_SHIFT_Z - z) < d / 2 && y + h / 2 >= 10));
 });
 
+test('大明宫石砖图集沿世界尺度铺贴，两座朝院东墙均有实物通口', () => {
+  const { geometry } = recordPalaces();
+  for (const [courtZ, wallX] of [[-939, 586], [-1004, 578]]) {
+    const gateZ = courtZ + 14 + DAMING_SHIFT_Z;
+    for (const layer of ['damingPlaster', 'damingBrick']) {
+      const eastWall = geometry.filter(({ material, x }) => material === layer && x === wallX);
+      assert.equal(eastWall.length, 2);
+      assert.ok(eastWall.every(({ shape, z }) => {
+        shape.computeBoundingBox();
+        return Math.abs(z - gateZ) >= shape.boundingBox!.max.z + 4.99;
+      }));
+    }
+    assert.ok(geometry.some(({ material, x, z }) =>
+      material === 'damingFlagstone' && x === 559.5 && z === gateZ));
+  }
+  for (const { shape } of geometry.filter(({ material }) => material === 'damingFlagstone' || material === 'damingBrick')) {
+    const uv = shape.getAttribute('uv'), position = shape.getAttribute('position');
+    const normal = shape.getAttribute('normal');
+    const horizontal = Math.abs(normal.getX(0)) > 0.5 ? position.getZ.bind(position) : position.getX.bind(position);
+    assert.ok(Math.abs((horizontal(1) - horizontal(0)) / 3.2 - (uv.getX(1) - uv.getX(0))) < 1e-4);
+  }
+});
+
 test('丹凤门五条门道地面不被高台或实心门楼封堵', () => {
-  const { blocks, perimeters } = recordPalaces();
+  const { blocks, geometry } = recordPalaces();
   assert.equal(DANFENG_LAYOUT.z, CITY.north);
-  assert.ok(perimeters.some(([x, z, , depth, , , floor, gate]) =>
-    x === DANFENG_LAYOUT.x && z + depth / 2 === CITY.north && floor === 0 && gate === 108),
-  '南宫墙须与外郭北垣共线，从地面围合并为五门道整体让位');
+  const south = geometry.filter(({ material, x, z }) =>
+    material === 'damingPlaster' && z === CITY.north && Math.abs(x - DANFENG_LAYOUT.x) > 55);
+  assert.equal(south.length, 2, '南宫墙与外郭北垣共线');
+  for (const { shape, x } of south) {
+    shape.computeBoundingBox();
+    assert.equal(Math.abs(x - DANFENG_LAYOUT.x) - shape.boundingBox!.max.x, 54);
+  }
   for (const px of [480, 500, 520, 540, 560]) {
     for (const [material, x, y, z, w, h, d] of blocks) {
       const inside = Math.abs(px - x) < w / 2 && Math.abs(DANFENG_LAYOUT.z - z) < d / 2
         && 3 > y - h / 2 && 3 < y + h / 2;
       assert.equal(inside, false, `${material} 封堵了 ${px} 门道`);
     }
+  }
+});
+
+test('宫墙另有砌砖墙脚和有坡度的瓦帽，重复贴图不随长墙放大', () => {
+  const { geometry } = recordPalaces();
+  for (const x of [330, 710]) {
+    const z = -962 + DAMING_SHIFT_Z;
+    const foot = geometry.find((part) => part.material === 'damingBrick' && part.x === x && part.z === z);
+    assert.equal(foot?.y, 0.95);
+    const wall = geometry.find((part) => part.material === 'damingPlaster' && part.x === x && part.z === z)!;
+    assert.ok(Math.max(...wall.shape.getAttribute('uv').array) - Math.min(...wall.shape.getAttribute('uv').array) > 20);
+    const roof = geometry.find((part) => part.material === 'damingRoof' && part.x === x && part.z === z)!;
+    roof.shape.computeBoundingBox();
+    assert.ok(roof.shape.boundingBox!.max.y > 0.3);
   }
 });
 

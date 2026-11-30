@@ -1,6 +1,8 @@
 import { roofGeometry } from './architecture.ts';
 import type { LandmarkKit } from './landmark-kit';
 
+export const LINDE_ENTRY = { front: 65, rear: 62, width: 18, rise: 1.11 };
+
 // 屋盖、层高及平面比例为艺术示意，非考古实测复原。
 export function createLindeComplex(
   kit: LandmarkKit, x: number, z: number, ground: number,
@@ -9,6 +11,11 @@ export function createLindeComplex(
   // 连续台基承托殿、楼和廊；总占地为场景压缩比例。
   block('stone', x, ground + 0.45, z, 104, 0.9, 124);
   block('yard', x, ground + 0.92, z, 102, 0.08, 122);
+  for (let i = 0; i < 3; i++) {
+    const rise = LINDE_ENTRY.rise * (i + 1) / 3;
+    block('stone', x, ground - 0.15 + rise / 2, z + LINDE_ENTRY.front - i - 0.5,
+      LINDE_ENTRY.width, rise, 1);
+  }
 
   const floor = ground + 0.96;
   const roof = roofGeometry('hip');

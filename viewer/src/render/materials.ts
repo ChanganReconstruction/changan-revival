@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { random } from '../world/layout';
+import { damingTexture } from './daming-textures';
 
 function surface(kind: 'roof' | 'earth' | 'stone' | 'wall' | 'facade'): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -127,6 +128,24 @@ function palaceFacade(): THREE.CanvasTexture {
   return texture;
 }
 
+function waterRipples() {
+  const size = 128, data = new Uint8Array(size * size * 4);
+  for (let z = 0; z < size; z++) for (let x = 0; x < size; x++) {
+    const u = x / size * Math.PI * 2, v = z / size * Math.PI * 2;
+    const y = Math.round(128 + 46 * Math.sin(3 * u + 8 * v + 1.1 * Math.sin(2 * u - v))
+      + 36 * Math.sin(5 * u - 12 * v + 0.8 * Math.cos(u + 2 * v)));
+    data.set([y, y, y, 255], (z * size + x) * 4);
+  }
+  const texture = new THREE.DataTexture(data, size, size);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(0.1, 0.085);
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export function createMaterials() {
   const roofMap = surface('roof');
   // 瓦垄约四十厘米一级，避免把贴图拉成夸张的波浪形屋面。
@@ -140,6 +159,7 @@ export function createMaterials() {
     new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...extra });
   const lambert = (color: string, extra: THREE.MeshLambertMaterialParameters = {}) =>
     new THREE.MeshLambertMaterial({ color, ...extra });
+  const flagstone = damingTexture('flagstone'), brick = damingTexture('brick');
   return {
     // 中性纹理配材质底色，避免米黄贴图、米黄材质和实例色连续相乘。
     roof: lambert('#a5b2bb', { map: roofMap, side: THREE.DoubleSide }),
@@ -150,6 +170,14 @@ export function createMaterials() {
       emissiveIntensity: 0, side: THREE.DoubleSide,
     }),
     palaceFacade: lambert('#ffffff', { map: palaceFacade() }),
+    damingFlagstone: standard('#e4e1da', { map: flagstone, bumpMap: flagstone, bumpScale: 0.04 }),
+    damingBrick: standard('#e1dcd4', { map: brick, bumpMap: brick, bumpScale: 0.025 }),
+    damingRoof: lambert('#d5d6cb', { map: damingTexture('roof'), side: THREE.DoubleSide }),
+    damingTimber: lambert('#ffffff', { map: damingTexture('timber') }),
+    damingScreen: lambert('#ffffff', { map: damingTexture('screen') }),
+    damingFacade: lambert('#ffffff', { map: damingTexture('facade'), side: THREE.DoubleSide }),
+    damingPlaster: lambert('#ffffff', { map: damingTexture('plaster') }),
+    damingGround: lambert('#ffffff', { map: damingTexture('courtGround') }),
     wood: lambert('#805137'),
     vermilion: lambert('#b24b39'),
     dark: standard('#342c24'),
@@ -163,6 +191,10 @@ export function createMaterials() {
     trunk: lambert('#63513a'),
     water: standard('#4f8f96', {
       roughness: 0.27, metalness: 0.26, transparent: true, opacity: 0.94,
+    }),
+    // 法线细波借用现有日光，不增加反射相机或让静止场景持续重绘。
+    taiyeWater: standard('#447b79', {
+      roughness: 0.37, metalness: 0.22, bumpMap: waterRipples(), bumpScale: 0.085,
     }),
     cloth: standard('#c18b61', { side: THREE.DoubleSide }),
     gold: standard('#b79d60', { roughness: 0.5, metalness: 0.35 }),

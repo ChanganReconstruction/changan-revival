@@ -1,6 +1,8 @@
 import type { LandmarkKit } from './landmark-kit';
 import { hanyuanPrototype } from './royal-architecture.ts';
-import { createHanyuanApproach } from './palace-approach.ts';
+import { createDamingCourtWalls, createDamingSideSteps, createHanyuanApproach, DAMING_COURTS,
+  DAMING_COURT_EXIT, DAMING_SHORE_TURN_Z } from './palace-approach.ts';
+import { createDamingOuterWalls, damingFinish, damingPaving, damingPlinth } from './daming-surfaces.ts';
 import { createLindeComplex } from './linde-complex.ts';
 import { createDanfengGate } from './danfeng-gate.ts';
 import { createHuaeComplex } from './huae-complex.ts';
@@ -9,9 +11,10 @@ import { DAMING_SHIFT_Z } from './layout.ts';
 import { CITY_SURFACES } from './land-colors.ts';
 import { functionalPrototype } from './functional-architecture.ts';
 import { gardenGroup, gardenWalk } from './palace-gardens.ts';
+import { createTaiyeShoreDetails, createTaiyeWalk, fourPostPenglai } from './taiye-walk.ts';
 import {
   createIslandGeometry, createLakeGeometry, createShoreGeometry,
-  LONGCHI_OUTLINE, TAIYE_OUTLINE,
+  LONGCHI_OUTLINE, TAIYE_ORIGIN, TAIYE_OUTLINE, TAIYE_OUTER,
 } from './waterscape.ts';
 
 // 仅使用城市共享批次与建筑原型，避免地标制造独立网格和材质。
@@ -26,6 +29,7 @@ function createDamingPalace(kit: LandmarkKit): void {
   const batches = {
     hall: (...args: Parameters<LandmarkKit['batches']['hall']>) => {
       args[2] += DAMING_SHIFT_Z;
+      args[0] = damingFinish(args[0]);
       kit.batches.hall(...args);
     },
     add: (...args: Parameters<LandmarkKit['batches']['add']>) => {
@@ -33,6 +37,7 @@ function createDamingPalace(kit: LandmarkKit): void {
       kit.batches.add(...args);
     },
   };
+  const damingKit = { ...kit, block, tree, perimeter, batches };
 
   // 含元殿三重独立台基，前庭、殿阁和廊庑共同形成朝仪轴线。
   block('earth', 520, 5, -994, 380, 10, 372, 0, '#e2dace');
@@ -40,8 +45,17 @@ function createDamingPalace(kit: LandmarkKit): void {
   // 丹凤门内先经低平前导空间，台地到含元殿前才抬升。
   block('yard', 520, 0.04, -776, 376, 0.07, 64, 0, CITY_SURFACES.wardYard);
   block('road', 520, 0.10, -776, 54, 0.08, 64, 0, CITY_SURFACES.avenue);
+  damingPaving(damingKit, 'damingGround', 520, -776, 374, 63.8, 0.079);
+  damingPaving(damingKit, 'damingGround', 520, -994, 375.8, 371.8, 10.256, '#e8ecdf');
+  const groveFloor = (x: number, z: number, w: number, d: number, y: number, tint: string) => {
+    const profile = [[-0.49, -0.23], [-0.35, -0.48], [0.09, -0.52], [0.43, -0.42],
+      [0.51, -0.16], [0.46, 0.21], [0.21, 0.46], [-0.19, 0.46], [-0.44, 0.28]];
+    const shape = createLakeGeometry(profile.map(([u, v]) => [w * u, d * v] as [number, number]))
+      .rotateX(-Math.PI / 2);
+    batches.add(shape, 'grass', x, y, z, 1, 1, 1, 0, tint);
+  };
   for (const x of [374, 666]) {
-    block('grass', x, 0.08, -779, 30, 0.06, 49, 0, CITY_SURFACES.planting);
+    groveFloor(x, -779, 30, 49, 0.088, '#c7d2ad');
     for (const z of [-765, -781, -797]) tree(x, z, 0.88, 0.12);
   }
   // 轴线分段铺石，东西两侧留成不对称绿地和偏院，不把宫苑做成通铺广场。
@@ -49,44 +63,72 @@ function createDamingPalace(kit: LandmarkKit): void {
     [520, -1042, 78, 38], [440, -878, 72, 42]]) {
     block('paving', x, 10.3, z, w, 0.08, d, 0, '#dce3e1');
   }
-  for (const [x, z, w, d] of [[680, -980, 40, 100], [435, -931, 54, 62], [606, -1023, 58, 46]]) {
-    block('grass', x, 10.32, z, w, 0.08, d, 0, '#bdd0aa');
+  for (const [x, z, w, d, tint] of [[677, -980, 45, 96, '#c9d5af'], [435, -931, 54, 62, '#c3ceaa'],
+    [623, -1022, 28, 30, '#c5d3ae']] as const) {
+    groveFloor(x, z, w, d, 10.365, tint);
+  }
+  for (const [x, z, scale] of [[665, -1001, 1.12], [686, -1010, 0.83], [679, -978, 1],
+    [670, -948, 0.88], [455, -918, 0.8], [623, -1019, 0.86]] as const) {
+    gardenGroup(damingKit, x, z, 10.37, scale, x % 3);
   }
   // 南墙为五门道整体让位，北墙仍只保留原30宽通口，不能一起扩大。
-  perimeter(520, -962, 380, 436, 16, 'earth', 0, 108);
-  for (const x of [485.5, 554.5]) {
-    block('earth', x, 8, -1180, 39, 16, 1);
-    block('roof', x, 16, -1180, 39, 0.22, 1.35);
-  }
+  createDamingOuterWalls(damingKit, 520, -962, 380, 436, 108, 30);
   for (let tier = 0; tier < 3; tier++) {
-    block('stone', 520, 11 + tier * 2, -860,
-      166 - tier * 16, 2, 104 - tier * 12);
+    const y = 11 + tier * 2, w = 166 - tier * 16, d = 104 - tier * 12;
+    damingPlinth(damingKit, 520, -860, w, d, y, 2, '#d5cdbc');
+    block('stone', 520, y + 0.89, -860, w, 0.19, d, 0, '#e0d8c6');
   }
   block('paving', 520, 16.1, -860, 126, 0.2, 72);
   // 专属原型按统一尺度使用，不再只放大平面、把殿身压扁。
-  batches.hall(hanyuanPrototype(), 520, -860, 90, 55, 5, 0, 16);
+  batches.hall(damingFinish(hanyuanPrototype(), true), 520, -860, 90, 55, 5, 0, 16);
 
   // 区分早期正南龙尾道与后期两侧盘道，目标年代采用两侧盘上的推定关系。
-  const damingKit = { ...kit, block, tree, perimeter, batches };
+  damingPaving(damingKit, 'damingBrick', 520, -776, 24, 63, 0.144, '#d3c6b3');
+  for (const x of [507.1, 532.9]) {
+    damingPaving(damingKit, 'damingFlagstone', x, -776, 1.5, 63, 0.146, '#e4d8c0');
+  }
+  damingPaving(damingKit, 'damingFlagstone', 520, -827, 52, 34, 10.352);
+  damingPaving(damingKit, 'damingFlagstone', 520, -860, 125.8, 71.8, 16.205);
+  damingPaving(damingKit, 'damingBrick', 599, -964, 7, 136, 10.405, '#d3c9b5');
+  damingPaving(damingKit, 'damingBrick', 568, DAMING_SHORE_TURN_Z, 66, 2, 10.426, '#d3c9b5');
+  damingPaving(damingKit, 'damingBrick', 537, -1062, 5.2, 60, 10.416, '#d3c9b5');
+  damingPaving(damingKit, 'damingFlagstone', 540, -1092, 15.8, 4.1, 10.409, '#dfd5bc');
+  damingPaving(damingKit, 'damingFlagstone', 630, -1092, 9.92, 7.92, 16.557);
   createHanyuanApproach(damingKit);
+  createDamingSideSteps(damingKit);
 
   // 宣政、紫宸各自围院；麟德三殿与四座亭楼另用独立组合。
-  for (const [x, z, w, d, front] of [
-    [520, -920, 132, 74, true], [520, -1004, 116, 62, false],
-  ] as const) {
+  for (const { z, width: w, depth: d, hallWidth, hallDepth, baseWidth, baseDepth, main: front } of DAMING_COURTS) {
+    const x = 520;
     block('paving', x, 10.25, z, w, 0.25, d);
-    perimeter(x, z, w, d, 4, 'wall', 10.3, 12);
+    createDamingCourtWalls(damingKit, z, w, d);
     const hallZ = z - 8;
-    block('stone', x, 10.8, hallZ, front ? 77 : 61, 1, front ? 33 : 24);
+    damingPlinth(damingKit, x, hallZ, baseWidth, baseDepth, 10.8, 1);
     batches.hall(front ? prototypes.hip : prototypes.hipgable,
-      x, hallZ, front ? 72 : 54, front ? 27 : 20, front ? 2.05 : 1.65, 0, 11.3);
+      x, hallZ, hallWidth, hallDepth, front ? 2.05 : 1.65, 0, 11.3);
     const passage = functionalPrototype('passage');
+    const wallX = x + w / 2, gateZ = z + DAMING_COURT_EXIT.zOffset;
+    batches.hall(passage, wallX, gateZ, DAMING_COURT_EXIT.width, 5.6, 0.83, Math.PI / 2, 10.35);
+    const laneX = x + DAMING_COURT_EXIT.laneX;
+    damingPaving(damingKit, 'damingBrick', x, z, w - 0.3, d - 0.3, 10.38, '#c5bba9');
+    damingPaving(damingKit, 'damingFlagstone', (x + laneX) / 2, gateZ, laneX - x, 4.2, 10.413);
+    damingPaving(damingKit, 'damingFlagstone', x, gateZ + (d / 2 - DAMING_COURT_EXIT.zOffset) / 2,
+      5.2, d / 2 - DAMING_COURT_EXIT.zOffset, 10.413);
     for (const side of [-1, 1]) {
-      if (front) batches.hall(passage, x + side * 51, z + 4, 35, 7, 0.68, Math.PI / 2, 10.4);
-      else gardenGroup(damingKit, x + side * 40, z + 11, 10.42, 0.9, side);
+      if (front) batches.hall(passage, x + side * 51, z + (side > 0 ? -7 : 4),
+        side > 0 ? 21 : 35, 7, 0.68, Math.PI / 2, 10.4);
+      else gardenGroup(damingKit, x + side * 40, z + (side > 0 ? 2 : 11), 10.42, 0.9, side);
     }
   }
-  createLindeComplex(damingKit, 402, -970, 10.4);
+  // 麟德殿另有独立形制，但柱、窗、瓦仍使用与前朝一致的近景材质。
+  const lindeKit: LandmarkKit = {
+    ...damingKit,
+    block: (material, ...args) => block(material === 'vermilion' ? 'damingTimber'
+      : material === 'dark' ? 'damingScreen' : material, ...args),
+    batches: { ...batches, add: (geometry, material, ...args) =>
+      batches.add(geometry, material === 'roof' ? 'damingRoof' : material, ...args) },
+  };
+  createLindeComplex(lindeKit, 402, -970, 10.4);
   // 后苑的西侧经营成开敞林地，曲径接太液池西岸，不另设对称池或封闭方院。
   const woodland = createLakeGeometry([[354, -1051], [370, -1031], [403, -1039],
     [439, -1034], [464, -1046], [470, -1072], [510, -1072], [530, -1090],
@@ -109,12 +151,8 @@ function createDamingPalace(kit: LandmarkKit): void {
 
   // 太液池单蓬莱山，曲岸含北湾、东侧半岛和收窄水口，水面低于岸顶。
   const taiye = TAIYE_OUTLINE;
-  const taiyeOuter: readonly [number, number][] = taiye.map(([x, z]) => [
-    x * 1.17, z * 1.19,
-  ]);
-  const taiyeX = 626;
-  const taiyeZ = -1090;
-  const shore = createShoreGeometry(taiye, taiyeOuter);
+  const { x: taiyeX, z: taiyeZ } = TAIYE_ORIGIN;
+  const shore = createShoreGeometry(taiye, TAIYE_OUTER);
   // 北湾外缘以土体承托岸坡，池水仍由独立下凹水面覆盖。
   block('earth', 600, 9.8, -1147, 16, 1.2, 8);
   if (typeof kit.batches.add === 'function') {
@@ -122,7 +160,7 @@ function createDamingPalace(kit: LandmarkKit): void {
   }
   const lake = createLakeGeometry(taiye).rotateX(-Math.PI / 2);
   if (typeof kit.batches.add === 'function') {
-    batches.add(lake, 'water', taiyeX, 10.45, taiyeZ);
+    batches.add(lake, 'taiyeWater', taiyeX, 10.45, taiyeZ);
   }
   // 蓬莱山以四圈不同收分的异形岩坡抬升，顶部偏心台地承亭。
   const island = createIslandGeometry();
@@ -130,11 +168,14 @@ function createDamingPalace(kit: LandmarkKit): void {
     batches.add(island, 'earth', 628, 10.45, -1092);
   }
   block('stone', 630, 16.2, -1092, 10, 0.7, 8);
-  batches.hall(prototypes.pavilion, 630, -1092, 11, 8, 0.72, 0, 16.55);
+  // 亭的临桥一侧为开敞入口，柱脚落于收分石础，不把通道堵在栏杆后。
+  batches.hall(fourPostPenglai(), 630, -1092, 11, 8, 0.78, 0, 16.55);
+  createTaiyeWalk(damingKit);
+  createTaiyeShoreDetails(damingKit);
   // 树木沿岛坡分层落位，远离亭台并避免悬空或穿越屋身。
-  for (const [x, z, size, y] of [[616, -1083, 0.8, 12.05],
-    [638, -1090, 0.9, 12.05], [616, -1100, 0.7, 12.05],
-    [639, -1101, 0.65, 12.05], [639, -1095, 0.8, 13.95]]) {
+  for (const [x, z, size, y] of [[616, -1083, 0.67, 12.05],
+    [638, -1086, 0.47, 13.2], [616, -1100, 0.57, 12.05],
+    [639, -1101, 0.54, 12.05], [640, -1098, 0.42, 12.4]]) {
     tree(x, z, size, y);
   }
   // 东岸依曲岸分段布置回廊，避开岛渡口与北湾开口。
