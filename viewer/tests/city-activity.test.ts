@@ -63,7 +63,7 @@ test('往返沿同一路径连续运动，市场端点真实停留，守门人�
 });
 
 test('两市人流走在路宽内，且不会全部在折返点久停', () => {
-  const route = find('market-shops--1-32.3');
+  const route = find('market-shops--1--32.3');
   const group = actors.filter((actor) => actor.route === route);
   assert(group.some((a) => a.lateral > 1) && group.some((a) => a.lateral < -1));
   assert(group.some((a) => a.pause === route.pause) && group.some((a) => a.pause < 2));
