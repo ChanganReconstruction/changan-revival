@@ -25,7 +25,7 @@ async function open(mobile) {
     if (!path.startsWith(`${dist}${sep}`)) return route.abort();
     await route.fulfill({ path });
   });
-  await page.goto('http://viewer.test/?q=low');
+  await page.goto('http://viewer.test/?q=low&activity=0');
   await page.waitForFunction(() => window.__CHANGAN__?.ready);
   assert.equal(await page.locator('#walk-enter').isVisible(), false);
   await page.evaluate(() => window.__CHANGAN__.setView('palace', true));

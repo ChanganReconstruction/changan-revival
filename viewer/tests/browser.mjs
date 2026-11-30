@@ -28,7 +28,9 @@ async function serveBuild(tab) {
   });
 }
 await serveBuild(page);
-const response = await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 120000 });
+const staticURL = new URL(baseURL);
+staticURL.searchParams.set('activity', '0');
+const response = await page.goto(staticURL.href, { waitUntil: 'domcontentloaded', timeout: 120000 });
 console.log('页面已响应，等待三维场景首帧');
 if (!response?.ok()) throw new Error(`预览地址不可用：${response?.status()}`);
 await page.waitForFunction(() => window.__CHANGAN__?.ready, { timeout: 120000 });
@@ -349,7 +351,7 @@ const phone = await browser.newPage({ viewport: { width: 390, height: 844 },
 phone.on('pageerror', (error) => errors.push(error.message));
 phone.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
 await serveBuild(phone);
-await phone.goto(baseURL);
+await phone.goto(staticURL.href);
 await phone.waitForFunction(() => window.__CHANGAN__?.ready && window.__CHANGAN__.stats.idle
   && document.querySelector('#loading').hidden);
 await phone.screenshot({ animations: 'disabled', path: new URL('mobile.png', output).pathname });

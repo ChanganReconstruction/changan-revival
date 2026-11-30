@@ -7,6 +7,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createMaterials } from './render/materials';
 import { Environment, type Hour } from './render/environment';
+import { CityActivity } from './render/city-activity';
 import { createCity } from './world/city';
 import { BASIN_ORBIT_LIMIT, CITY, CITY_ORBIT_LIMIT, VIEWS, type Ward } from './world/layout';
 import { adjacentView, matchesView, viewGroups, viewKeys } from './view-guide';
@@ -49,6 +50,7 @@ interface CityStats {
   vegetationMiddle: number;
   vegetationFar: number;
   vegetationUploads: number;
+  activeActors: number;
 }
 
 declare global {
@@ -102,6 +104,21 @@ async function start() {
   // 先让加载界面完成一帧，再生成城市，避免首屏无反馈。
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
   const city = createCity(scene, materials);
+  const activity = new CityActivity(scene, city.wards, city.roadHeight);
+  let activityEnabled = params.get('activity') !== '0' && !reducedMotion;
+  let activityHour: Hour = environment.hour;
+  let lastActivity = 0;
+  let activityDelta = 0;
+  function syncActivity() {
+    activity.setEnabled(activityEnabled);
+    $('#toggle-activity').setAttribute('aria-pressed', String(activityEnabled));
+    invalidate();
+  }
+  $('#toggle-activity').addEventListener('click', () => {
+    activityEnabled = !activityEnabled;
+    syncActivity();
+  });
+  syncActivity();
   const jianfusi = createJianfusiDemo($('#jianfusi-demo'), invalidate);
 
   const target = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { samples: 2 });
@@ -122,7 +139,7 @@ async function start() {
     renderScale: parseRenderScale(params.get('scale')),
     bufferWidth: 0, bufferHeight: 0,
     vegetationTotal: city.vegetation.stats.total,
-    vegetationNear: 0, vegetationMiddle: 0, vegetationFar: 0, vegetationUploads: 0,
+    vegetationNear: 0, vegetationMiddle: 0, vegetationFar: 0, vegetationUploads: 0, activeActors: 0,
   };
   let renderScale = stats.renderScale as RenderScale;
   const qualitySelect = $<HTMLSelectElement>('#quality');
@@ -437,6 +454,7 @@ async function start() {
   });
 
   function setHour(hour: Hour) {
+    activityHour = hour;
     invalidate();
     renderer.shadowMap.needsUpdate = true;
     environment.setHour(hour);
@@ -676,10 +694,11 @@ async function start() {
   let previousFrame = performance.now();
   let lastRendered = 0;
   function updateStatsPanel() {
-    const state = stats.idle ? '静止 · 暂停重绘' : `交互 ${stats.fps} FPS`;
+    const state = stats.idle ? '静止 · 暂停重绘' : `绘制 ${stats.fps} FPS`;
     $('#stats').innerHTML = `${state}<br>绘制 ${stats.calls}（当前帧全遍）`
       + `<br>三角面 ${(stats.triangles / 10000).toFixed(1)} 万`
       + `<br>建筑 ${stats.buildings} · 实例 ${stats.instances}`
+      + `<br>可见行旅 ${stats.activeActors}`
       + `<br>批次 ${stats.batches} · GPU 几何 ${stats.geometries}`
       + `<br>已绘 ${stats.renderedFrames} 帧 · 阴影更新 ${stats.shadowUpdates}`
       + `<br>首帧提交 ${stats.loadMs} ms · ${quality}`
@@ -719,31 +738,49 @@ async function start() {
       syncOrbitLimit();
       controls.update();
     }
-    // 阻尼仍逐帧推进，但静止城市不重复提交 GPU，也不重复生成阴影。
-    if (!renderRequested && !benchmark) {
+    // 动画独立限频；纯行旅帧不重排地名、植被或静态阴影。空视野仍能停绘。
+    const sceneChanged = renderRequested || benchmark;
+    if (activityEnabled) activityDelta += Math.min(elapsed, 0.2);
+    const activityInterval = software ? 125 : walking.active || controls.getDistance() < 480 ? 55
+      : controls.getDistance() < 1400 ? 82 : 125;
+    const activityDue = activityEnabled && (sceneChanged || now - lastActivity >= activityInterval);
+    if (!sceneChanged && !activityDue) {
+      if (activityEnabled && activity.visibleActors > 0) return;
       if (!stats.idle) { stats.idle = true; updateStatsPanel(); }
       return;
     }
     if (software && now - lastRendered < 125) return;
+    camera.updateMatrixWorld();
+    const hadActors = activity.visibleActors > 0;
+    if (activityDue) {
+      activity.update(camera, activityDelta, activityHour);
+      lastActivity = now;
+      activityDelta = 0;
+    }
+    if (!sceneChanged && !hadActors && activity.visibleActors === 0) {
+      if (!stats.idle) { stats.idle = true; updateStatsPanel(); }
+      return;
+    }
     lastRendered = now;
     renderRequested = false;
     stats.idle = false;
-    if (environment.update(camera, walking.active ? camera.position : controls.target)) renderer.shadowMap.needsUpdate = true;
-    city.batches.updateDetails(camera, quality);
-    city.vegetation.update(camera, innerHeight, quality);
+    stats.activeActors = activity.visibleActors;
+    if (sceneChanged) {
+      if (environment.update(camera, walking.active ? camera.position : controls.target)) renderer.shadowMap.needsUpdate = true;
+      city.batches.updateDetails(camera, quality);
+      city.vegetation.update(camera, innerHeight, quality);
+      if (!walking.active) updateLabels();
+      const angle = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
+      $('#compass-needle').style.transform = `rotate(${-angle}rad)`;
+      $('#map-target').setAttribute('cx', String(controls.target.x));
+      $('#map-target').setAttribute('cy', String(controls.target.z));
+    }
     const foliage = city.vegetation.stats;
     stats.vegetationNear = foliage.near;
     stats.vegetationMiddle = foliage.middle;
     stats.vegetationFar = foliage.far;
     stats.vegetationUploads = foliage.uploads;
     stats.instances = city.batches.instances + foliage.near * 2 + foliage.middle + foliage.far;
-    // 按需绘制时不能等下一帧纠正投影，切镜头后先同步相机矩阵。
-    camera.updateMatrixWorld();
-    if (!walking.active) updateLabels();
-    const angle = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
-    $('#compass-needle').style.transform = `rotate(${-angle}rad)`;
-    $('#map-target').setAttribute('cx', String(controls.target.x));
-    $('#map-target').setAttribute('cy', String(controls.target.z));
     renderer.info.reset();
     if (renderer.shadowMap.enabled && renderer.shadowMap.needsUpdate) stats.shadowUpdates++;
     // 常规档直接绘制到屏幕；只有精致档支付环境遮蔽与离屏缓冲的成本。

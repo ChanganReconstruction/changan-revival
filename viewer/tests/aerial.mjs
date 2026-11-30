@@ -28,7 +28,7 @@ try {
   }
   const labels = process.env.LABELS === '1';
   for (const [key, value] of Object.entries({ ui: labels ? '1' : '0', labels: labels ? '1' : '0', q: 'medium',
-    hour: process.env.HOUR || 'day' })) url.searchParams.set(key, value);
+    hour: process.env.HOUR || 'day', activity: '0' })) url.searchParams.set(key, value);
   await page.goto(url.href);
   await page.waitForFunction(() => window.__CHANGAN__?.ready && window.__CHANGAN__.stats.idle);
   await page.addStyleTag({ content: '#restore-ui { display: none !important; }' });

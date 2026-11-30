@@ -327,5 +327,6 @@ export function createCity(scene: THREE.Scene, materials: Materials) {
   };
   setNight(false);
   scene.add(doors);
-  return { batches, wards, water, doors, setNight, vegetation };
+  const roadHeight = (x: number, z: number) => westernRoadHeight(x, z, groundAt(x, z) + 0.15);
+  return { batches, wards, water, doors, setNight, vegetation, roadHeight };
 }
