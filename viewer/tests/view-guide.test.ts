@@ -15,12 +15,14 @@ test('目录同时支持诗意景名、实际地名和多个关键词', () => {
   assert.deepEqual(find(' 小雁塔、荐福寺 '), ['xiaoyanta']);
   assert.deepEqual(find('西市'), ['market']);
   assert.deepEqual(find('龙尾含元'), ['palace']);
+  assert.deepEqual(find('太极宫 太极殿'), ['taiji', 'taijiNear']);
   assert.deepEqual(find('太液池 明德门'), []);
 });
 
 test('快捷切换沿用原机位顺序，从两端循环并支持从坊区返回', () => {
-  assert.equal(adjacentView('city', -1), 'craft');
+  assert.equal(adjacentView('city', -1), 'taijiNear');
   assert.equal(adjacentView('city', 1), 'basin');
-  assert.equal(adjacentView('craft', 1), 'city');
+  assert.equal(adjacentView('craft', 1), 'taiji');
+  assert.equal(adjacentView('taijiNear', 1), 'city');
   assert.equal(adjacentView(undefined, 1), 'city');
 });

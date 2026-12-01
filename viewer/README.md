@@ -329,6 +329,37 @@ pnpm prepare:scene
 这是展示动线，不是人口或流量复原；不会阻挡地面游览。可在设置中关闭，或使用 `activity=0`。
 系统偏好减少动态效果时默认关闭。
 
+从空场景设计唐代建筑群的疏密、量感与瓦色分布，见[唐代建筑群视觉建模指南](唐代建筑群视觉建模指南.md)；
+大明宫与太极宫的实际试验见[宫殿群构建复盘](宫殿群构建复盘.md)。
+
+**太极宫默认预览**：普通预览采用小院分组、青灰瓦、压低加宽的重檐和主殿暖棕红强调色。
+用 `?view=taiji` 看远景，或用 `?view=taijiNear` 看前庭近鸟瞰，不必加实验参数。
+
+**太极宫殿群光色对照**：`?view=taiji&hour=golden&q=medium&taijiLook=base` 为基准，将 `base` 换成 `study`
+看暖侧光、冷补光与殿顶、台基、院坪的色调试验。两版共用布局、几何和贴图；实验日照只在
+金色时段近看太极宫时启用（同屏背景也接受这束光）。此为美术对照，不作历史配色结论。
+
+**太极宫殿群体量样板**：`?view=taiji&hour=golden&q=medium&taijiLook=mass` 看全景，
+`view=taijiNear` 看前庭近鸟瞰。同一链接将 `taijiLook=mass` 换成 `taijiLook=base` 即为基准；两版采用相同的
+日照。样板只替换太极宫内部的低模，未添专用贴图，不影响大明宫。太极宫、东宫的名称与
+关系可参看[太极宫及东宫](../reconstructions/changan-tianbao/handbook/public.md#pl-04-太极宫及东宫)；
+具体殿院布局、屋制、尺寸、绿化和色调是展示假设，不是历史复原成果。
+将参数改为 `taijiLook=dense` 可在同一机位比较加密版：增加两翼和后寝的建筑、铺地小径
+与树群，主轴前庭保持原样。
+`taijiLook=mosaic` 是更高密度的对照：把两翼长排房分段并补入小院，在宫后与北垣外补成片树群；
+主殿、前庭、机位和日照不变。北垣外树群只作苑景意象，不是复原的植株数或位置。
+在 `mass`、`dense` 或 `mosaic` 后加 `&taijiRoof=gray`，可只换殿群坡屋面和屋脊的青灰瓦底色作对照；
+墙柱、台基和日照不变。参照唐代灰瓦的用色，不作太极殿用瓦的复原结论。
+在 `mosaic` 的金色时段加 `&taijiLight=side`，可比较改由东南照来的侧光；
+只改变日照方位，不改变太阳高度、补光、形体或底色。实验只在近看太极宫时启用，同屏景物受同一束光。
+用 `?view=taiji&hour=golden&q=medium&taijiLook=mosaic&taijiRoof=gray` 作远观基准，
+再加 `&taijiBlocks=court` 看完整浅色前庭，`&taijiBlocks=palette` 看宫墙内的屋面、立面、院地和树冠色块，
+或 `&taijiBlocks=both` 同时比较两项。`palette` 和 `both` 会覆盖原有瓦色选项；三版皆不增建筑、不改日照。
+在同一远观基准上加 `&taijiEaves=double`，只比较太极殿单檐与重檐的体量剪影。
+沿用原配色、原前庭和原台基，抬高上层屋顶，拉开两层屋面与中间墙身的体量。重檐是体量对照，不是太极殿的复原结论。
+加 `&taijiBlocks=accent` 可单独试主殿略鲜的暖棕红立面（墙身与柱子），不改瓦色、院地、树冠或日照；
+这一项可与 `taijiEaves=double` 叠加，其他 `taijiBlocks` 选项不与重檐叠加。
+
 ```text
 ?view=city&q=medium
 ?view=craft&hour=day&q=medium

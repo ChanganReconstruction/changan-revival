@@ -9,7 +9,8 @@ import { createStreetScenes } from './street-scenes';
 import { CITY, makeWards, random, SEED, type Ward } from './layout';
 import { buildWardInterior } from './ward-composition';
 import { createMarkets } from './markets';
-import { createImperialCity, createNorthernQuarters } from './imperial-city';
+import { createImperialCity, createNorthernQuarters, type TaijiLook } from './imperial-city';
+import type { TaijiBlocks } from './taiji-mass';
 import { DAMING_WALL, FANGLIN_X, KAIYUAN_STREET_Z } from './northern-layout';
 import { CITY_SURFACES } from './land-colors.ts';
 import { createQujiang, nearQujiang } from './city-landscape';
@@ -26,7 +27,10 @@ import { createMingdeGate } from './mingde-gate';
 import { createTemplePagodas } from './temple-pagodas';
 import { functionalPrototype } from './functional-architecture.ts';
 
-export function createCity(scene: THREE.Scene, materials: Materials) {
+export function createCity(
+  scene: THREE.Scene, materials: Materials, taijiLook: TaijiLook = 'base', taijiGrayRoofs = false,
+  taijiBlocks?: TaijiBlocks, doubleEaves = false,
+) {
   const batches = new Batches(scene, materials);
   const box = new THREE.BoxGeometry(1, 1, 1);
   const vegetation = new Vegetation(scene, materials);
@@ -210,7 +214,7 @@ export function createCity(scene: THREE.Scene, materials: Materials) {
   createWesternChannels(kit);
   createAvenueDrains(kit, groundAt);
   createNorthernQuarters(kit, (points, width) => road(points, width, CITY_SURFACES.wardRoad));
-  createImperialCity(kit);
+  createImperialCity(kit, taijiLook, taijiGrayRoofs, taijiBlocks, doubleEaves);
 
   // 外郭城门拆为门墩与上部横梁，保留真实贯通的门洞。
   const gate = (x: number, z: number, rotation: number, main = false) => {

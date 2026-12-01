@@ -72,7 +72,7 @@ export class Batches {
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       // 窗面与树冠不另投一遍影；静态主要轮廓由屋顶、墙体与城台承担。
       mesh.castShadow = !batch.detail
-        && ['roof', 'damingRoof', 'wall', 'earth', 'vermilion', 'damingTimber', 'damingPlaster'].includes(batch.material);
+        && ['roof', 'damingRoof', 'taijiMass', 'wall', 'earth', 'vermilion', 'damingTimber', 'damingPlaster'].includes(batch.material);
       mesh.receiveShadow = true;
       mesh.computeBoundingSphere();
       mesh.computeBoundingBox();

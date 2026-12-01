@@ -112,6 +112,16 @@ export const VIEWS: Record<string, ViewPreset> = {
     description: '从含元殿上空回望南向长安，重台、双阁、龙尾阶与坊市屋海串成朝仪序列。',
     position: [650, 180, -1010 + DAMING_SHIFT_Z], target: [450, 8, -550],
   },
+  taiji: {
+    name: '太极宫殿群', subtitle: '承天门内 · 前朝后寝',
+    description: '从宫城东南斜望承天门、太极殿与后殿，东西各院退居两侧。殿院形制与尺度为展示示意。',
+    position: [266, 217, -421], target: [0, 8, -687],
+  },
+  taijiNear: {
+    name: '太极前庭', subtitle: '檐廊合庭 · 门殿相望',
+    description: '近鸟瞰太极殿、台基、前庭与两庑。殿院形制与尺度为展示示意。',
+    position: [141, 96, -529], target: [0, 9, -639],
+  },
   taiye: {
     name: '太液蓬莱', subtitle: '蓬莱叠翠 · 仙山倒影',
     description: '殿后曲岸围合池面，蓬莱山岛与岸廊保留水庭层次。当前为艺术化意象，未作考古尺度复原。',

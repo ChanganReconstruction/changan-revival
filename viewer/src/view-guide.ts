@@ -1,11 +1,14 @@
 import { CLASSIC_VIEWS, VIEWS } from './world/layout.ts';
 
-export const viewKeys: string[] = ['city', 'basin', ...CLASSIC_VIEWS, 'manor', 'artisan', 'craft'];
+export const viewKeys: string[] = [
+  'city', 'basin', ...CLASSIC_VIEWS, 'manor', 'artisan', 'craft', 'taiji', 'taijiNear',
+];
 
 export const viewGroups = [
   { name: '全城与山河', scenes: [['city', '长安全城'], ['basin', '终南山 渭水']] },
   { name: '宫城与城门', scenes: [
     ['mingde', '明德门'], ['avenue', '朱雀大街'], ['hengjie', '皇城 朱雀门'],
+    ['taiji', '太极宫 太极殿 承天门 东宫 掖庭'], ['taijiNear', '太极宫 太极殿 廊庑'],
     ['palace', '大明宫 丹凤门 含元殿'], ['hanyuanTop', '含元殿 南望'],
     ['taiye', '太液池 蓬莱岛'], ['xingqing', '兴庆宫 花萼相辉楼 龙池'],
   ] },

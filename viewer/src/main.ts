@@ -100,10 +100,21 @@ async function start() {
   controls.target.set(0, 0, -120);
   controls.addEventListener('change', invalidate);
   const materials = createMaterials();
-  const environment = new Environment(scene, materials);
+  const look = params.get('taijiLook');
+  // 不选对照版本时，使用远观验收的小院版；显式指定版本时保留各试验的原始参数语义。
+  const defaultTaiji = look === null;
+  const taijiLook = defaultTaiji ? 'mosaic'
+    : look === 'study' || look === 'mass' || look === 'dense' || look === 'mosaic' ? look : 'base';
+  const environment = new Environment(scene, materials, taijiLook === 'study',
+    taijiLook === 'mosaic' && params.get('taijiLight') === 'side');
   // 先让加载界面完成一帧，再生成城市，避免首屏无反馈。
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-  const city = createCity(scene, materials);
+  const blocks = params.get('taijiBlocks') ?? (defaultTaiji ? 'accent' : null);
+  const doubleEaves = (params.get('taijiEaves') ?? (defaultTaiji ? 'double' : null)) === 'double';
+  const grayRoofs = (params.get('taijiRoof') ?? (defaultTaiji ? 'gray' : null)) === 'gray';
+  const taijiBlocks = (blocks === 'court' || blocks === 'palette' || blocks === 'both' || blocks === 'accent')
+    ? blocks : undefined;
+  const city = createCity(scene, materials, taijiLook, grayRoofs, taijiBlocks, doubleEaves);
   const activity = new CityActivity(scene, city.wards, city.roadHeight);
   let activityEnabled = params.get('activity') !== '0' && !reducedMotion;
   let activityHour: Hour = environment.hour;

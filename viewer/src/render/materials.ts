@@ -163,6 +163,8 @@ export function createMaterials() {
   return {
     // 中性纹理配材质底色，避免米黄贴图、米黄材质和实例色连续相乘。
     roof: lambert('#a5b2bb', { map: roofMap, side: THREE.DoubleSide }),
+    taijiMass: lambert('#ffffff', { side: THREE.DoubleSide }),
+    taijiMassGround: lambert('#ffffff'),
     stone: lambert('#c8cdcb', { map: stoneMap }),
     wall: lambert('#f2eee2', { map: wallMap }),
     facade: lambert('#ffffff', {
