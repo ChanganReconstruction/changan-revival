@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1080" viewBox="0 0 1000 1080" role="img" aria-labelledby="title desc">
 <title id="title">H2 两进院</title>
-<desc id="desc">H2 两进院类型示意：前后两进、门屋、正堂、后堂、厢房、连续廊庑和后部服务院。不是某宅复原。</desc>
+<desc id="desc">H2 两进院类型示意：前后两进、门屋、正堂、后堂、厢房和后部服务院。不是某宅复原。</desc>
 <rect x="0" y="0" width="1000" height="1080" fill="#fbf8f1"/>
 <text x="60" y="56" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="38" font-weight="700" fill="#3d3428" text-anchor="start" dominant-baseline="middle">H2 两进院</text>
-<text x="60" y="96" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="19" font-weight="400" fill="#6d5f4d" text-anchor="start" dominant-baseline="middle">门屋—前院—正堂—后院—后堂 · 连续廊庑</text>
+<text x="60" y="96" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="19" font-weight="400" fill="#6d5f4d" text-anchor="start" dominant-baseline="middle">门屋—前院—正堂—后院—后堂 · </text>
 <line x1="60" y1="122" x2="940" y2="122" stroke="#d6c8b0" stroke-width="1.5"/>
 <line x1="120" y1="160" x2="880" y2="160" stroke="#8f7c61" stroke-width="10" stroke-linecap="square"/><line x1="120" y1="160" x2="120" y2="920" stroke="#8f7c61" stroke-width="10" stroke-linecap="square"/><line x1="880" y1="160" x2="880" y2="920" stroke="#8f7c61" stroke-width="10" stroke-linecap="square"/><line x1="120" y1="920" x2="410" y2="920" stroke="#8f7c61" stroke-width="10" stroke-linecap="square"/><line x1="590" y1="920" x2="880" y2="920" stroke="#8f7c61" stroke-width="10" stroke-linecap="square"/>
 <rect x="410" y="860" width="180" height="60" rx="3" fill="#e4cfa9" stroke="#7d6a50" stroke-width="2"/>
@@ -34,7 +34,6 @@
 <rect x="787" y="352" width="46" height="106" fill="none" stroke="#b49a76" stroke-width="1" opacity=".7"/>
 <text x="810" y="396" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="600" fill="#3d3428" text-anchor="middle" dominant-baseline="middle">东厢</text>
 <text x="810" y="418" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="400" fill="#6d5f4d" text-anchor="middle" dominant-baseline="middle">3 间</text>
-<rect x="765" y="500" width="15" height="180" fill="#d8ccb8" stroke="#a08c70" stroke-width="1"/><circle cx="772.5" cy="518" r="2.2" fill="#a08c70" opacity=".65"/><circle cx="772.5" cy="550" r="2.2" fill="#a08c70" opacity=".65"/><circle cx="772.5" cy="582" r="2.2" fill="#a08c70" opacity=".65"/><circle cx="772.5" cy="614" r="2.2" fill="#a08c70" opacity=".65"/><circle cx="772.5" cy="646" r="2.2" fill="#a08c70" opacity=".65"/>
 <line x1="500" y1="860" x2="500" y2="620" stroke="#7a5c3e" stroke-width="1.7" stroke-dasharray="7 6" opacity=".72"/>
 <line x1="500" y1="500" x2="500" y2="330" stroke="#7a5c3e" stroke-width="1.7" stroke-dasharray="7 6" opacity=".72"/>
 <line x1="630" y1="560" x2="780" y2="560" stroke="#7a5c3e" stroke-width="1.7" stroke-dasharray="7 6" opacity=".72"/>
@@ -76,7 +75,7 @@
 <text x="500" y="1010" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="500" fill="#7a5c3e" text-anchor="middle" dominant-baseline="middle">入口</text>
 <line x1="60" y1="984" x2="940" y2="984" stroke="#d6c8b0" stroke-width="1"/>
 <rect x="60" y="1002" width="26" height="14" fill="#e4cfa9" stroke="#7d6a50"/><text x="96" y="1009" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#6d5f4d" text-anchor="start" dominant-baseline="middle">建筑</text>
-<rect x="170" y="1002" width="26" height="14" fill="#d8ccb8" stroke="#a08c70"/><text x="206" y="1009" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#6d5f4d" text-anchor="start" dominant-baseline="middle">廊（可选）</text>
+
 <rect x="290" y="1002" width="26" height="14" fill="#8f7c61"/><text x="326" y="1009" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#6d5f4d" text-anchor="start" dominant-baseline="middle">院墙</text>
 <path d="M 390 1016 Q 400 1000 410 1016" fill="none" stroke="#7a5c3e" stroke-width="1.6"/><text x="420" y="1009" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#6d5f4d" text-anchor="start" dominant-baseline="middle">门</text>
 <line x1="470" y1="1009" x2="496" y2="1009" stroke="#7a5c3e" stroke-width="1.7" stroke-dasharray="7 6"/><text x="506" y="1009" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="400" fill="#6d5f4d" text-anchor="start" dominant-baseline="middle">院路</text>
