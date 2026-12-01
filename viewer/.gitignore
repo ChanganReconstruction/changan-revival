@@ -4,3 +4,5 @@ dist/
 artifacts/
 /pics/
 /public/jianfusi-demo/
+/.env
+/public/assets.config.json

@@ -238,7 +238,7 @@ pnpm install --frozen-lockfile
 pnpm preview:viewer
 ```
 
-打包并本地预览生产版本：
+构建并本地预览生产版本：
 
 ```sh
 pnpm --filter viewer build
@@ -246,7 +246,12 @@ pnpm --filter viewer preview --port 4174
 ```
 
 依赖统一锁定在仓库根目录的 [`pnpm-lock.yaml`](../pnpm-lock.yaml)。
-生产部署将 `viewer/dist/` 整体放到静态 HTTP 服务，不直接双击 HTML；服务器无需安装 Node.js。
+只部署全城浏览页面时，从仓库根目录运行 `pnpm package:viewer`（需要 `tar`）。
+命令生成 `build/changan-viewer.tar.gz`，只包含页面、前端 JS/CSS、字体及许可证，
+不复制 `viewer/public/`，也不包含场景配置、视频或 3DGS。
+将压缩包解压到 HTTP 静态站点根目录，不直接双击 HTML；服务器无需安装 Node.js。
+要接入外部场景时，另按下节生成并部署 `assets.config.json`。
+完整的打包、Nginx 部署与验收命令见 [Viewer 静态部署](../doc/viewer-deployment.md)。
 
 若只验收鸟瞰和标注，构建后可让 Playwright 直接读取 `viewer/dist/`，无需启动服务：
 
@@ -258,11 +263,22 @@ AERIAL_DIST=1 LABELS=1 VIEWS=northwest,northeast,taiji,imperial,hanyuanDetail,xi
 
 ## 操作与样板入口
 
-**荐福寺庭院 · 本地样板**：仓库根目录放置 `jianfusi.mp4` 和 `古塔庭院_完整高斯高清漫游.html`，
-然后从根目录运行：
+**外部场景配置**：[`config/scenes.json`](config/scenes.json) 是唯一纳入 Git 的场景清单。
+每条记录填写实际的 `sceneUrl` 与可选的 `videoUrl`，不要求资源改名或搬迁。
+完整 HTTP(S) 地址直接使用；相对地址按 `ASSET_BASE_URL` 解析。
+从仓库根目录运行 `cp viewer/.env.example viewer/.env`，再修改不入库的 `viewer/.env`。
+例如清单中的 `jianfusi.html` 和 `jianfusi.mp4` 已在内网同一目录时，可以写：
+
+```dotenv
+ASSET_BASE_URL=http://10.15.22.3:8080/changan/
+```
+
+本地或 CDN 资源也使用同样的配置；本地文件须已通过 HTTP 提供，不能填写磁盘路径。
+脚本显式读取 `viewer/.env`，优先使用命令环境中的 `ASSET_BASE_URL`，缺省为 `/changan-assets/`。
+从仓库根目录运行：
 
 ```sh
-pnpm --filter viewer prepare:jianfusi
+pnpm --filter viewer prepare:assets
 pnpm preview:viewer
 ```
 
@@ -272,30 +288,77 @@ pnpm preview:viewer
 如果庭院仍在加载，保留视频末帧。任何时候都可以返回长安。
 城市和庭院均沿用原有机位；返回长安时回到点击前的城市视角。
 
-准备命令不改动原始资产，只在 `viewer/public/jianfusi-demo/` 生成带交接桥接的本地副本，
-原件和副本均由 Git 忽略。庭院是约 334 MB 的完整导出；若准备后执行 Vite 构建，
-该测试副本也会被复制进 `viewer/dist/`，不要把这份含大资产的本地构建当正式发布包。
+`prepare:assets` 只生成被 Git 忽略的 `viewer/public/assets.config.json`，不会读写任何视频或庭院文件。
+如果只需要更新已构建的产物，可运行 `pnpm --filter viewer prepare:assets --out dist/assets.config.json`，
+不必重新构建。`--env-file` 可显式指定配置文件，`--out` 和 `--env-file` 的相对路径以命令工作目录为准
+（通过 `pnpm --filter viewer` 执行时为 `viewer/`）。
+
+庭院页面需包含首帧通知桥接。如果只有原始 HTML，把它放到仓库根目录的
+[`scene-sources/`](../scene-sources/README.md)，然后从仓库根目录运行：
+
+```sh
+pnpm prepare:scene
+```
+
+命令递归扫描 `scene-sources/` 下的 HTML，按原文件名和子目录结构生成到 `build/scene-assets/`；
+不改原件、不处理视频，也不写入 `viewer/public/`。当前仅支持现有高斯漫游导出模板：
+已有输出会明确跳过；遇到不支持的文件会继续处理其他文件，最后返回失败状态并列出失败项。
+也可用 `--input` 和 `--output` 指定另一对目录或处理单个 HTML。发布时只上传需要的发布版 HTML，
+视频使用原文件或已有地址。
 启动开发服务器后，可从仓库根目录运行 `pnpm --filter viewer exec node tests/jianfusi-browser.mjs`
 用真实资产验证塔身点击、视频播放、完整模型交接和返回长安。
 
-**改用内网资源**：编辑 [`public/jianfusi.config.json`](public/jianfusi.config.json)，
-或直接编辑静态站点目录里的 `jianfusi.config.json`，然后刷新 Viewer，无需重新构建：
-
-```json
-{
-    "videoUrl": "http://10.15.22.3:8080/changan/jianfusi.mp4",
-    "courtyardUrl": "http://10.15.22.3:8080/changan/jianfusi.html"
-}
-```
-
-将 `prepare:jianfusi` 生成的 `courtyard.html` 上传为 `jianfusi.html`，不要直接上传原始庭院导出：
-生成版包含首帧通知，支持跨域交接。相对路径以配置文件所在目录为基准。
 资源服务器须允许 Viewer 嵌入庭院页面（如设置了 `Content-Security-Policy: frame-ancestors`
 或 `X-Frame-Options`，不要拦截 Viewer）；若 Viewer 用 HTTPS，资源也应使用 HTTPS，避免浏览器拦截混合内容。
 
 左键旋转、滚轮缩放、右键平移；触屏单指旋转，双指缩放或平移。
-底部景观条可横向滚动；`H` 隐藏/恢复界面，`Esc` 停止巡游。
-点击右下角 `THREE.JS · LOW POLY` 显示性能信息。
+全城默认从东南斜望，普通游览限制最大观察距离而不限制海拔；「山川形胜」保留较远的缩放范围。
+
+切到「龙尾含元」「含元俯瞰」或「太液蓬莱」后，点「步行游览」切换为第一人称。可从丹凤门步行到含元殿、
+宣政殿、紫宸殿、麟德殿和太液池后苑，再从西岸经栈桥、登岛石阶走到蓬莱亭并原路返回。
+两侧龙尾道通往含元殿平台，两翼便阶连接前朝与后苑台地。到宣政殿、紫宸殿时，可由各自的东侧门
+进入侧路继续向北，不需要穿殿或退回南门。栈桥、侧门、便阶和通行边界是展示设计，
+不作遗址复原；不开放殿内和水面。电脑用 WASD / 方向键移动、拖动视角
+（也可用 Q / E 转向）；触屏用左侧摇杆移动、拖动画面转头。按 Esc 或点「返回俯览」恢复进入前的镜头。
+桌面和手机共用底部常用景点、上一景／下一景和日弧。日弧指示当前所选时辰，
+可点日弧或下方的四个档位切换，不是连续时间轴。手机窄屏可横划快捷景点，末尾「全部景点」始终可见。
+「全部景点」展开分类目录，可搜景名或地名；点选后收起目录并飞至景点。
+右上「设置」包含画质、渲染比例、行旅动态和性能信息；`H` 隐藏或恢复界面，`Esc` 收起面板并停止巡游。
+全城街巷、宫门、两市与曲江有不同的行旅：行人、驮畜与货车沿街移动，市井有人驻足，
+曲江可见游人和划桨小舟。入夜时两市和小舟停歇，其余街路人车减少，丹凤门仍有人值守。
+这是展示动线，不是人口或流量复原；不会阻挡地面游览。可在设置中关闭，或使用 `activity=0`。
+系统偏好减少动态效果时默认关闭。
+
+从空场景设计唐代建筑群的疏密、量感与瓦色分布，见[唐代建筑群视觉建模指南](唐代建筑群视觉建模指南.md)；
+大明宫与太极宫的实际试验见[宫殿群构建复盘](宫殿群构建复盘.md)。
+
+**太极宫默认预览**：普通预览采用小院分组、青灰瓦、压低加宽的重檐和主殿暖棕红强调色。
+用 `?view=taiji` 看远景，或用 `?view=taijiNear` 看前庭近鸟瞰，不必加实验参数。
+
+**太极宫殿群光色对照**：`?view=taiji&hour=golden&q=medium&taijiLook=base` 为基准，将 `base` 换成 `study`
+看暖侧光、冷补光与殿顶、台基、院坪的色调试验。两版共用布局、几何和贴图；实验日照只在
+金色时段近看太极宫时启用（同屏背景也接受这束光）。此为美术对照，不作历史配色结论。
+
+**太极宫殿群体量样板**：`?view=taiji&hour=golden&q=medium&taijiLook=mass` 看全景，
+`view=taijiNear` 看前庭近鸟瞰。同一链接将 `taijiLook=mass` 换成 `taijiLook=base` 即为基准；两版采用相同的
+日照。样板只替换太极宫内部的低模，未添专用贴图，不影响大明宫。太极宫、东宫的名称与
+关系可参看[太极宫及东宫](../reconstructions/changan-tianbao/handbook/public.md#pl-04-太极宫及东宫)；
+具体殿院布局、屋制、尺寸、绿化和色调是展示假设，不是历史复原成果。
+将参数改为 `taijiLook=dense` 可在同一机位比较加密版：增加两翼和后寝的建筑、铺地小径
+与树群，主轴前庭保持原样。
+`taijiLook=mosaic` 是更高密度的对照：把两翼长排房分段并补入小院，在宫后与北垣外补成片树群；
+主殿、前庭、机位和日照不变。北垣外树群只作苑景意象，不是复原的植株数或位置。
+在 `mass`、`dense` 或 `mosaic` 后加 `&taijiRoof=gray`，可只换殿群坡屋面和屋脊的青灰瓦底色作对照；
+墙柱、台基和日照不变。参照唐代灰瓦的用色，不作太极殿用瓦的复原结论。
+在 `mosaic` 的金色时段加 `&taijiLight=side`，可比较改由东南照来的侧光；
+只改变日照方位，不改变太阳高度、补光、形体或底色。实验只在近看太极宫时启用，同屏景物受同一束光。
+用 `?view=taiji&hour=golden&q=medium&taijiLook=mosaic&taijiRoof=gray` 作远观基准，
+再加 `&taijiBlocks=court` 看完整浅色前庭，`&taijiBlocks=palette` 看宫墙内的屋面、立面、院地和树冠色块，
+或 `&taijiBlocks=both` 同时比较两项。`palette` 和 `both` 会覆盖原有瓦色选项；三版皆不增建筑、不改日照。
+在同一远观基准上加 `&taijiEaves=double`，只比较太极殿单檐与重檐的体量剪影。
+沿用原配色、原前庭和原台基，抬高上层屋顶，拉开两层屋面与中间墙身的体量。重檐是体量对照，不是太极殿的复原结论。
+加 `&taijiBlocks=accent` 可单独试主殿略鲜的暖棕红立面（墙身与柱子），不改瓦色、院地、树冠或日照；
+这一项可与 `taijiEaves=double` 叠加，其他 `taijiBlocks` 选项不与重檐叠加。
 
 ```text
 ?view=city&q=medium
@@ -310,7 +373,7 @@ pnpm preview:viewer
 
 经典景观入口：`mingde / avenue / hengjie / palace / hanyuanTop / taiye / xingqing / market /
 eastMarket / pagoda / xiaoyanta / qinglong / temple / wardGate / lane / lake / jinguang / curfew`。
-桌面小地图可点选坊区或使用键盘聚焦后按 Enter 查看；手机使用底部景观条。
+右上「舆图」可点选坊区，或使用键盘聚焦后按 Enter 查看。
 时辰：`dawn / day / golden / night`；画质：`low / medium / high`。
 渲染比例：`scale=1 / .85 / .7`（也接受 `0.85 / 0.7`），画质切换不重置比例。
 只减少三维缓冲像素，地名和界面不参与缩放。
@@ -323,7 +386,8 @@ eastMarket / pagoda / xiaoyanta / qinglong / temple / wardGate / lane / lake / j
 - 四面门窗只需八个三角面并始终保留，夜间窗洞用共享发光图，不开启大量动态灯光。
 - 主体按 800、柱梁按 128 世界单位分块；近景距离为流畅 60、标准 95、精致 160。
 - 相同原型构件跨屋顶类型共用几何。树冠采用二十面体；背景不堆叠窗棂与斗拱小盒子。
-- 静止后暂停 GPU 重绘；阴影只在时辰、画质或量化观察范围改变时重建。
+- 行旅按视野剔除、随距离简化并限频，复用至多七个实例批次，不为行旅重建阴影。
+- 无可见行旅或关闭行旅时，静止后暂停 GPU 重绘；阴影只在时辰、画质或量化观察范围改变时重建。
 - 常规档直接绘制到屏幕；仅精致档启用环境遮蔽与离屏后处理；流畅档关闭阴影。
 - 软件 GPU 和手机默认流畅，实体显卡桌面默认标准。软件测试不能证明实体显卡帧率。
 - 性能面板的调用与三角面计数包括当前帧的阴影/后处理；静止时显示暂停，不冒充高 FPS。
@@ -617,6 +681,6 @@ SwiftShader软件GPU不能作为实体显卡帧率；本轮不是十八景全场
 - 本工作区原项目 `changan-voxel-city`：参考坊表、布局家族及经典景观，不沿用体素引擎。
 - 唐式木构资料：https://www.tup.tsinghua.edu.cn/upload/books/yz/072223-01.pdf
 - 城市轴线资料：https://www.tup.tsinghua.edu.cn/upload/books/yz/049086-01.pdf
-- Three.js：MIT；本地 [Noto Serif SC](https://github.com/google/fonts/tree/5026800714d07231937d92eb4cceabf06e05d74e/ofl/notoserifsc) 字体子集（400 字重，覆盖场景标签和界面用字）：SIL OFL 1.1，见 `public/fonts/OFL.txt`。
+- Three.js：MIT；本地 [Noto Serif SC](https://github.com/google/fonts/tree/5026800714d07231937d92eb4cceabf06e05d74e/ofl/notoserifsc) 字体子集（400–600 字重，用于标题、题记和地图地标）：SIL OFL 1.1，见 [`src/assets/fonts/OFL.txt`](src/assets/fonts/OFL.txt)。按钮、帮助和状态提示优先使用系统无衬线字体。
 
 未复制参考站城市模型或贴图；字体本地提供，其他图形均由程序生成，无运行时远程素材请求。

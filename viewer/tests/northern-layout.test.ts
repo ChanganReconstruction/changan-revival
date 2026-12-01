@@ -4,8 +4,9 @@ import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { districtFor } from '../src/world/districts.ts';
 import { officePrototype } from '../src/world/office-architecture.ts';
 import { paintedPalacePrototype, palacePrototype } from '../src/world/royal-architecture.ts';
-import { createImperialCity, createNorthernQuarters } from '../src/world/imperial-city.ts';
+import { createImperialCity, createNorthernQuarters, type TaijiLook } from '../src/world/imperial-city.ts';
 import type { LandmarkKit } from '../src/world/landmark-kit.ts';
+import type { TaijiBlocks } from '../src/world/taiji-mass.ts';
 import { makeSceneLabels } from '../src/world/landmark-labels.ts';
 import { CITY, makeWards } from '../src/world/layout.ts';
 import {
@@ -16,6 +17,131 @@ import {
 const wards = makeWards();
 const northwestern = (column: string) =>
   NORTHERN_WARDS.filter(({ id }) => id.startsWith(`nw-${column}-`)).sort((a, b) => a.z - b.z);
+
+test('太极宫体量样板独立切换，主殿居中，门下贯通且前庭留空', () => {
+  function collect(look: TaijiLook, grayRoofs = false, taijiBlocks?: TaijiBlocks, doubleEaves = false) {
+    const blocks: Parameters<LandmarkKit['block']>[] = [];
+    const forms: Parameters<LandmarkKit['batches']['add']>[] = [];
+    const trees: Parameters<LandmarkKit['tree']>[] = [];
+    createImperialCity({
+      block: (...args) => { blocks.push(args); },
+      batches: { hall() {}, add: (...args) => { forms.push(args); } },
+      prototypes: { gable: [], hip: [], hipgable: [], pavilion: [], tower: [] },
+      perimeter() {}, tree: (...args) => { trees.push(args); }, pond() {},
+    }, look, grayRoofs, taijiBlocks, doubleEaves);
+    return { blocks, forms, trees };
+  }
+  const base = collect('base'), mass = collect('mass');
+  const outside = ({ blocks }: typeof base) => blocks.filter(([, , , z]) => z >= PALACE_CROSS_STREET);
+  assert.deepEqual(outside(base), outside(mass));
+  assert.equal(mass.trees.length, base.trees.length);
+  assert.ok(!base.forms.some(([, material]) => material === 'taijiMass'));
+  const roofs = mass.forms.filter(([geometry, , , , , w]) => !geometry.index && w! > 8);
+  const hall = roofs.find(([, , x, , z]) => x === 0 && z === -650);
+  assert.ok(hall && hall[5]! > 110);
+  assert.ok(roofs.every((part) => part === hall || part[5]! < hall[5]!));
+  const structures = mass.blocks.filter(([material]) => material === 'taijiMass');
+  assert.ok(!structures.some(([, x, y, z, w, h, d]) =>
+    Math.abs(x) < w / 2 && y - h / 2 < 5 && Math.abs(z - TAIJI.south) < d / 2));
+  assert.ok(!structures.some(([, x, , z, w, , d]) =>
+    Math.abs(x) < w / 2 && Math.abs(z + 601) < d / 2));
+  const dense = collect('dense');
+  assert.deepEqual(outside(mass), outside(dense));
+  assert.deepEqual(dense.trees, mass.trees);
+  assert.deepEqual(dense.forms.slice(0, mass.forms.length), mass.forms);
+  const added = dense.forms.slice(mass.forms.length);
+  const addedRoofs = added.filter(([, , , , , w]) => w! > 8);
+  assert.equal(addedRoofs.length, 32);
+  for (const [, , x, , z, w, , d, angle] of addedRoofs) {
+    const [halfW, halfD] = angle ? [d! / 2, w! / 2] : [w! / 2, d! / 2];
+    assert.ok(Math.abs(x) - halfW >= 45 || z + halfD <= -610 || z - halfD >= -586);
+  }
+
+  const mosaic = collect('mosaic');
+  assert.deepEqual(outside(dense), outside(mosaic));
+  assert.deepEqual(dense.trees, mosaic.trees);
+  const palaceRoofs = mosaic.forms.filter(([geometry, material]) =>
+    material === 'taijiMass' && geometry.type !== 'IcosahedronGeometry');
+  const crowns = mosaic.forms.filter(([geometry, material]) =>
+    material === 'taijiMass' && geometry.type === 'IcosahedronGeometry');
+  assert.ok(palaceRoofs.length >= 145 && palaceRoofs.length <= 170);
+  assert.ok(crowns.filter(([, , , , z]) => z < TAIJI.north).length >= 200);
+  assert.ok(crowns.filter(([, , , , z]) => z > TAIJI.north && z < -768).length > 100);
+  const front = ({ blocks, forms }: typeof base) => [
+    blocks.filter(([, x, , z]) => Math.abs(x) <= 82 && z >= -680 && z <= TAIJI.south),
+    forms.filter(([, , x, , z]) => Math.abs(x) <= 82 && z >= -680 && z <= TAIJI.south),
+  ];
+  assert.deepEqual(front(mosaic), front(dense));
+
+  const gray = collect('mosaic', true);
+  assert.deepEqual(gray.trees, mosaic.trees);
+  assert.deepEqual(gray.forms.map((part) => part.slice(0, 9)), mosaic.forms.map((part) => part.slice(0, 9)));
+  assert.deepEqual(gray.forms.filter((part, i) => part[9] !== mosaic.forms[i]![9]).length, palaceRoofs.length);
+  assert.deepEqual(gray.blocks.map((part) => part.slice(0, 8)), mosaic.blocks.map((part) => part.slice(0, 8)));
+  const recoloredBlocks = gray.blocks.filter((part, i) => part[8] !== mosaic.blocks[i]![8]);
+  assert.equal(recoloredBlocks.length, 3);
+  assert.ok(recoloredBlocks.every(([material, , , , , height, depth]) =>
+    material === 'taijiMass' && height === 0.44 && depth === 0.54));
+
+  const court = collect('mosaic', true, 'court');
+  const palette = collect('mosaic', true, 'palette');
+  const both = collect('mosaic', true, 'both');
+  const paving = ([material, x, y, z]: (typeof gray.blocks)[number]) =>
+    material === 'taijiMassGround' && x === 0 && y === 0.28 && z >= -627;
+  const geometry = (blocks: typeof gray.blocks) => blocks.map((part) => part.slice(0, 8));
+  assert.deepEqual(court.forms, gray.forms);
+  assert.deepEqual(court.blocks.filter((part) => !paving(part)), gray.blocks.filter((part) => !paving(part)));
+  assert.deepEqual(court.blocks.filter(paving).map(([, , , z, w, , d]) => [z, w, d]),
+    [[-606, 144, 42], [-578, 15, 14]]);
+  assert.deepEqual(geometry(palette.blocks), geometry(gray.blocks));
+  assert.deepEqual(palette.forms.map((part) => part.slice(0, 9)), gray.forms.map((part) => part.slice(0, 9)));
+  assert.notDeepEqual(palette.forms, gray.forms);
+  assert.deepEqual(palette.forms.filter(([, , , , z]) => z < TAIJI.north),
+    gray.forms.filter(([, , , , z]) => z < TAIJI.north));
+  assert.deepEqual(both.forms, palette.forms);
+  assert.deepEqual(both.blocks.filter(paving), court.blocks.filter(paving));
+  assert.deepEqual(both.blocks.filter((part) => !paving(part)), palette.blocks.filter((part) => !paving(part)));
+  assert.deepEqual(both.trees, gray.trees);
+  assert.deepEqual(collect('dense', false, 'both'), dense);
+
+  const double = collect('mosaic', true, undefined, true);
+  assert.deepEqual(collect('mosaic', true, 'both', true), double);
+  assert.deepEqual(collect('dense', false, undefined, true), dense);
+  const onHall = ([, , x, , z]: (typeof gray.forms)[number]) => x === 0 && z === -650;
+  assert.deepEqual(double.forms.filter((part) => !onHall(part)), gray.forms.filter((part) => !onHall(part)));
+  assert.deepEqual(double.blocks.filter(([material, , , z]) => material !== 'taijiMass' || Math.abs(z + 650) > 22),
+    gray.blocks.filter(([material, , , z]) => material !== 'taijiMass' || Math.abs(z + 650) > 22));
+  const [original] = gray.forms.filter(onHall);
+  const [lower, upper] = double.forms.filter(onHall);
+  assert.ok(original && lower && upper);
+  assert.equal(double.forms.length, gray.forms.length + 1);
+  assert.equal(lower[5], original[5]! * 1.06);
+  assert.equal(upper[5], original[5]! * 0.85);
+  assert.equal(lower[7], original[7]);
+  assert.ok(upper[5]! >= lower[5]! * 0.79 && upper[5]! <= lower[5]! * 0.82);
+  assert.ok(upper[7]! < lower[7]! * 0.75);
+  const visibleBand = upper[3] - lower[3] - lower[6]!;
+  assert.ok(visibleBand >= 3.5 && visibleBand <= 4.5);
+  assert.ok(upper[6]! < original[6]!);
+  const extraRidgeHeight = upper[3] + upper[6]! - original[3] - original[6]!;
+  assert.ok(extraRidgeHeight >= 3 && extraRidgeHeight <= 4);
+  assert.equal(upper[9], original[9]);
+  assert.equal(lower[9], original[9]);
+  assert.deepEqual(double.trees, gray.trees);
+
+  for (const expanded of [false, true]) {
+    const baseline = expanded ? double : gray;
+    const accent = collect('mosaic', true, 'accent', expanded);
+    assert.deepEqual(accent.forms, baseline.forms);
+    assert.deepEqual(accent.trees, baseline.trees);
+    assert.deepEqual(geometry(accent.blocks), geometry(baseline.blocks));
+    const colored = accent.blocks.filter((part, i) => part[8] !== baseline.blocks[i]![8]);
+    assert.equal(colored.length, expanded ? 20 : 19);
+    assert.ok(colored.every(([material, , , z, , , , , tint]) =>
+      material === 'taijiMass' && Math.abs(z + 650) < 22 && tint === '#975842'));
+  }
+  assert.deepEqual(collect('dense', false, 'accent'), dense);
+});
 
 test('西北坊序由东向西排列，丹凤门前两列分列街道东西', () => {
   const [inner, middle, outer] = ['inner', 'middle', 'outer'].map(northwestern);

@@ -87,6 +87,9 @@ export interface ViewPreset {
   target: [number, number, number];
 }
 
+export const CITY_ORBIT_LIMIT = 4400;
+export const BASIN_ORBIT_LIMIT = 6500;
+
 export const VIEWS: Record<string, ViewPreset> = {
   basin: {
     name: '山川形胜', subtitle: '南山北渭 · 方位示意',
@@ -108,6 +111,16 @@ export const VIEWS: Record<string, ViewPreset> = {
     name: '含元俯瞰', subtitle: '龙首原上 · 殿阁临城',
     description: '从含元殿上空回望南向长安，重台、双阁、龙尾阶与坊市屋海串成朝仪序列。',
     position: [650, 180, -1010 + DAMING_SHIFT_Z], target: [450, 8, -550],
+  },
+  taiji: {
+    name: '太极宫殿群', subtitle: '承天门内 · 前朝后寝',
+    description: '从宫城东南斜望承天门、太极殿与后殿，东西各院退居两侧。殿院形制与尺度为展示示意。',
+    position: [266, 217, -421], target: [0, 8, -687],
+  },
+  taijiNear: {
+    name: '太极前庭', subtitle: '檐廊合庭 · 门殿相望',
+    description: '近鸟瞰太极殿、台基、前庭与两庑。殿院形制与尺度为展示示意。',
+    position: [141, 96, -529], target: [0, 9, -639],
   },
   taiye: {
     name: '太液蓬莱', subtitle: '蓬莱叠翠 · 仙山倒影',
@@ -148,7 +161,7 @@ export const VIEWS: Record<string, ViewPreset> = {
   city: {
     name: '万国长安', subtitle: '一城烟火 · 万里来朝',
     description: '千百家似围棋局，十二街如种菜畦。以里坊为经纬，望见盛唐都城的恢宏秩序。',
-    position: [1500, 1250, 1900], target: [0, 0, -120],
+    position: [1550, 1020, 1970], target: [0, 0, -120],
   },
   avenue: {
     name: '天街纵目', subtitle: '天街九陌 · 晨光初上',

@@ -15,10 +15,10 @@ const errors = [], report = { views: {}, errors };
 page.on('pageerror', (error) => errors.push(error.message));
 page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
 try {
-  const offline = process.env.AERIAL_DIST === '1';
+  const offline = process.env.AERIAL_DIST === '1' || !!process.env.BROWSER_DIST;
   const url = new URL(offline ? 'http://viewer.test/' : process.env.BASE_URL || 'http://127.0.0.1:5174');
   if (offline) {
-    const dist = fileURLToPath(new URL('../dist', import.meta.url));
+    const dist = process.env.BROWSER_DIST ? resolve(process.env.BROWSER_DIST) : fileURLToPath(new URL('../dist', import.meta.url));
     await page.route(`${url.origin}/**`, async (route) => {
       const pathname = new URL(route.request().url()).pathname;
       const path = resolve(dist, `.${pathname === '/' ? '/index.html' : pathname}`);
@@ -28,7 +28,7 @@ try {
   }
   const labels = process.env.LABELS === '1';
   for (const [key, value] of Object.entries({ ui: labels ? '1' : '0', labels: labels ? '1' : '0', q: 'medium',
-    hour: process.env.HOUR || 'day' })) url.searchParams.set(key, value);
+    hour: process.env.HOUR || 'day', activity: '0' })) url.searchParams.set(key, value);
   await page.goto(url.href);
   await page.waitForFunction(() => window.__CHANGAN__?.ready && window.__CHANGAN__.stats.idle);
   await page.addStyleTag({ content: '#restore-ui { display: none !important; }' });
@@ -38,8 +38,18 @@ try {
     await page.evaluate((id) => {
       const api = window.__CHANGAN__;
       api.controls.minPolarAngle = id === 'plan' ? 0.001 : 0.1;
+      api.controls.minDistance = id === 'hanyuanElbowUnder' ? 4 : 20;
       const details = {
-        hanyuanDetail: [[650, 88, -776], [520, 25, -931]],
+         hanyuanDetail: [[650, 88, -776], [520, 25, -931]],
+         hanyuanAxis: [[520, 102, -778], [520, 17, -950]],
+         hanyuanPorch: [[555, 18, -902], [537, 21, -931]],
+         hanyuanRamp: [[624, 6.6, -856], [612, 11.4, -891]],
+         damingCourts: [[667, 127, -888], [525, 13, -1045]],
+         xuanzhengCourt: [[577, 18, -999], [527, 17, -1022]],
+         hanyuanGallery: [[634, 18.9, -914], [642, 19.8, -932]],
+         hanyuanWing: [[667, 20, -876], [638, 23, -905]],
+         hanyuanElbow: [[629, 27, -928], [640, 20, -948]],
+         hanyuanElbowUnder: [[642, 18, -938], [640, 20, -947]],
         lindeDetail: [[495, 83, -951], [402, 21, -1046]],
         danfengDetail: [[635, 60, -696], [520, 14, -820]],
         danfengStreet: [[528, 6, -731], [520, 6, -820]],

@@ -1,7 +1,9 @@
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { resolve, sep } from 'node:path';
 
-const baseURL = process.env.BASE_URL || 'http://127.0.0.1:5174';
+const dist = process.env.BROWSER_DIST && resolve(process.env.BROWSER_DIST);
+const baseURL = dist ? 'http://viewer.test/' : process.env.BASE_URL || 'http://127.0.0.1:5174';
 const output = new URL(process.env.OUTPUT || '../artifacts/', import.meta.url);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
@@ -16,7 +18,19 @@ page.setDefaultTimeout(120000);
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
-const response = await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 120000 });
+async function serveBuild(tab) {
+  if (!dist) return;
+  await tab.route(`${baseURL}**`, async (route) => {
+    const pathname = new URL(route.request().url()).pathname;
+    const path = resolve(dist, `.${pathname === '/' ? '/index.html' : pathname}`);
+    if (!path.startsWith(`${dist}${sep}`)) return route.abort();
+    await route.fulfill({ path });
+  });
+}
+await serveBuild(page);
+const staticURL = new URL(baseURL);
+staticURL.searchParams.set('activity', '0');
+const response = await page.goto(staticURL.href, { waitUntil: 'domcontentloaded', timeout: 120000 });
 console.log('页面已响应，等待三维场景首帧');
 if (!response?.ok()) throw new Error(`预览地址不可用：${response?.status()}`);
 await page.waitForFunction(() => window.__CHANGAN__?.ready, { timeout: 120000 });
@@ -27,6 +41,12 @@ const gpu = await page.evaluate(() => {
   return debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : 'unknown';
 });
 const report = { url: baseURL, gpu, views: {}, checks: {}, errors };
+const desktop = await page.locator('[data-panel="guide"]').isVisible();
+async function openPanel(name) {
+  if (!desktop) return;
+  const button = page.locator(`[data-panel="${name}"]`);
+  if (await button.getAttribute('aria-expanded') !== 'true') await button.click();
+}
 await page.waitForFunction(() => window.__CHANGAN__.stats.idle);
 report.checks.sunMatchesLight = await page.evaluate(() => {
   const scene = window.__CHANGAN__.scene;
@@ -66,7 +86,45 @@ await page.waitForFunction(() => window.__CHANGAN__.stats.idle);
 const orbitAfter = await page.evaluate(() => ({ ...window.__CHANGAN__.stats }));
 report.checks.orbitDraws = orbitAfter.renderedFrames > idleAfter.renderedFrames;
 report.checks.orbitReusesShadow = orbitAfter.shadowUpdates === idleAfter.shadowUpdates;
-report.checks.noUndefinedLabels = !(await page.locator('#view-nav').innerText()).includes('undefined');
+if (desktop) {
+  report.checks.desktopQuietStart = !(await page.locator('#guide-panel').isVisible())
+    && !(await page.locator('#atlas-panel').isVisible())
+    && !(await page.locator('#scene-story').isVisible());
+  await openPanel('guide');
+  const search = page.locator('#view-search');
+  report.checks.guideFocused = await search.evaluate((input) => document.activeElement === input);
+  await search.fill('无此景点');
+  report.checks.guideEmpty = await page.locator('#view-empty').isVisible();
+  await search.fill('小雁塔');
+  report.checks.guideSearch = await page.locator('#view-nav button:visible').count() === 1
+    && await page.locator('#view-nav [data-view="xiaoyanta"]').isVisible();
+  await search.press('Enter');
+  report.checks.guideSelection = !(await page.locator('#guide-panel').isVisible())
+    && await page.locator('#current-scene').innerText() === '小雁晨钟'
+    && !(await page.locator('#jianfusi-demo').isVisible());
+  await page.waitForFunction(() => document.querySelector('[data-place="xiaoyan"] button:not([hidden])'));
+  await page.locator('[data-place="xiaoyan"] button').click();
+  report.checks.pagodaStillRequiresConfirmation = await page.locator('#jianfusi-selection').isVisible()
+    && !(await page.locator('#jianfusi-demo').isVisible());
+  await page.locator('#jianfusi-cancel').click();
+  await page.locator('#next-view').click();
+  report.checks.nextScene = await page.locator('#current-scene').innerText() === '乐游青龙';
+  await page.locator('#previous-view').click();
+  report.checks.previousScene = await page.locator('#current-scene').innerText() === '小雁晨钟';
+  await openPanel('story');
+  report.checks.sceneStory = await page.locator('#view-description').isVisible();
+  await page.locator('#home').click();
+  report.checks.backToCity = await page.locator('#current-scene').innerText() === '万国长安';
+  await openPanel('guide');
+  await page.locator('#view-search').press('h');
+  report.checks.typingDoesNotHideUi = await page.locator('#view-search').inputValue() === 'h';
+  await page.keyboard.press('Escape');
+  report.checks.closeGuideFocus = await page.locator('[data-panel="guide"]')
+    .evaluate((button) => document.activeElement === button && button.getAttribute('aria-expanded') === 'false');
+  await openPanel('guide');
+  await page.screenshot({ animations: 'disabled', path: new URL('guide.png', output).pathname });
+}
+report.checks.noUndefinedLabels = !(await page.locator('#view-nav').textContent()).includes('undefined');
 report.checks.allWardsNamed = await page.locator('[data-ward]').count() === 108;
 report.checks.geographyEntry = await page.locator('[data-view="basin"]').count() === 1;
 report.checks.geographicBackdrop = await page.evaluate(() => {
@@ -154,8 +212,13 @@ report.checks.westernChannelsDisclaimer = await page.evaluate(() => {
   return meshes.length === 2 && meshes.every((mesh) => mesh.geometry.userData.complete === false
     && mesh.geometry.userData.accuracy.includes('艺术示意'));
 });
-await page.locator('[data-ward="E3-2"]').click();
-report.checks.wardInspection = await page.locator('#view-name').innerText() === '崇仁坊';
+if (desktop) {
+  await openPanel('map');
+  await page.screenshot({ animations: 'disabled', path: new URL('minimap.png', output).pathname });
+  await page.locator('[data-ward="E3-2"]').click();
+  report.checks.wardInspection = await page.locator('#current-scene').innerText() === '崇仁坊'
+    && !(await page.locator('#atlas-panel').isVisible());
+}
 await page.evaluate(() => window.__CHANGAN__.setView('curfew', true));
 report.checks.curfewNight = await page.locator('body').evaluate((body) => body.classList.contains('night'));
 report.checks.nightGateClosed = await page.evaluate(() =>
@@ -202,6 +265,7 @@ report.checks.vegetationNearPresent = await page.evaluate(() =>
 await page.locator('[data-hour="night"]').click();
 await page.waitForTimeout(800);
 report.checks.night = await page.locator('body').evaluate((body) => body.classList.contains('night'));
+report.checks.sunArcNight = await page.locator('#time-panel').getAttribute('data-current') === 'night';
 report.checks.nightSkySwitches = await page.evaluate(() => {
   const sky = window.__CHANGAN__.scene.children.find((mesh) => mesh.material?.uniforms?.nightMode);
   return sky?.material.uniforms.nightMode.value === 1;
@@ -209,9 +273,14 @@ report.checks.nightSkySwitches = await page.evaluate(() => {
 await page.screenshot({ animations: 'disabled', path: new URL('night.png', output).pathname });
 await page.locator('[data-hour="day"]').click();
 report.checks.day = await page.locator('[data-hour="day"]').getAttribute('aria-pressed') === 'true';
+report.checks.sunArcDay = await page.locator('#time-panel').getAttribute('data-current') === 'day';
+await page.locator('[data-arc-hour="golden"]').click();
+report.checks.sunArcClickable = await page.locator('#time-panel').getAttribute('data-current') === 'golden'
+  && await page.locator('[data-hour="golden"]').getAttribute('aria-pressed') === 'true';
 await page.locator('#toggle-labels').click();
 report.checks.labels = await page.locator('#toggle-labels').getAttribute('aria-pressed') === 'false';
 await page.locator('#toggle-labels').click();
+await openPanel('guide');
 await page.locator('#tour').click();
 report.checks.tour = await page.locator('#tour').getAttribute('aria-pressed') === 'true';
 await page.keyboard.press('Escape');
@@ -223,10 +292,11 @@ await page.keyboard.press('h');
 report.checks.hide = await page.locator('body').evaluate((body) => body.classList.contains('ui-hidden'));
 await page.locator('#restore-ui').click();
 report.checks.restore = await page.locator('body').evaluate((body) => !body.classList.contains('ui-hidden'));
+await openPanel('settings');
 await page.locator('#quality').selectOption('low');
 await page.waitForTimeout(1200);
 report.checks.low = await page.evaluate(() => window.__CHANGAN__.stats.quality === 'low');
-const uiBeforeScale = await page.locator('#view-nav').evaluate((node) => ({
+const uiBeforeScale = await page.locator('#quality').evaluate((node) => ({
   width: node.getBoundingClientRect().width, font: getComputedStyle(node).fontSize,
 }));
 await page.waitForFunction(() => window.__CHANGAN__.stats.idle);
@@ -259,7 +329,7 @@ report.checks.scaleKeepsVegetation = JSON.stringify(foliageBeforeScale)
 await page.locator('#quality').selectOption('medium');
 report.checks.scaleSurvivesQuality = await page.evaluate(() =>
   window.__CHANGAN__.stats.renderScale === 0.85);
-const uiAfterScale = await page.locator('#view-nav').evaluate((node) => ({
+const uiAfterScale = await page.locator('#quality').evaluate((node) => ({
   width: node.getBoundingClientRect().width, font: getComputedStyle(node).fontSize,
 }));
 report.checks.nativeInterfaceScale = JSON.stringify(uiBeforeScale) === JSON.stringify(uiAfterScale);
@@ -275,11 +345,40 @@ report.checks.highResolution70 = await page.evaluate(() => {
 await page.screenshot({ animations: 'disabled', path: new URL('high-70.png', output).pathname });
 await page.locator('#render-scale').selectOption('1');
 await page.locator('#quality').selectOption('low');
-await page.setViewportSize({ width: 390, height: 844 });
-await page.evaluate(() => window.__CHANGAN__.setView('city', true));
-await page.waitForTimeout(1000);
-await page.screenshot({ animations: 'disabled', path: new URL('mobile.png', output).pathname });
-report.checks.mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+await page.close();
+const phone = await browser.newPage({ viewport: { width: 390, height: 844 },
+  isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+phone.on('pageerror', (error) => errors.push(error.message));
+phone.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+await serveBuild(phone);
+await phone.goto(staticURL.href);
+await phone.waitForFunction(() => window.__CHANGAN__?.ready && window.__CHANGAN__.stats.idle
+  && document.querySelector('#loading').hidden);
+await phone.screenshot({ animations: 'disabled', path: new URL('mobile.png', output).pathname });
+report.checks.mobileOverflow = await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+report.checks.mobileLayout = !(await phone.locator('#guide-panel').isVisible())
+  && await phone.locator('.sun-arc').isVisible()
+  && await phone.locator('.quick-guide').isVisible()
+  && !(await phone.locator('#scene-story').isVisible());
+report.checks.mobileDockHeight = await phone.evaluate(() => innerHeight
+  - document.querySelector('.scene-caption').getBoundingClientRect().top < 160);
+await phone.locator('.quick-scenes [data-view="market"]').tap();
+report.checks.mobileQuickNavigation = await phone.locator('#current-scene').innerText() === '西市胡尘'
+  && await phone.locator('.quick-scenes [data-view="market"]').getAttribute('aria-current') === 'true';
+await phone.locator('[data-arc-hour="dawn"]').tap();
+report.checks.mobileSunArc = await phone.locator('#time-panel').getAttribute('data-current') === 'dawn'
+  && await phone.locator('[data-hour="dawn"]').getAttribute('aria-pressed') === 'true';
+await phone.locator('[data-panel="guide"]').tap();
+report.checks.mobileGuide = await phone.locator('#view-nav button').count() === 23
+  && await phone.locator('#close-guide').evaluate((button) => document.activeElement === button);
+await phone.screenshot({ animations: 'disabled', path: new URL('mobile-guide.png', output).pathname });
+await phone.locator('#view-search').fill('小雁塔');
+await phone.locator('#view-nav [data-view="xiaoyanta"]').tap();
+report.checks.mobileSearchAndClose = !(await phone.locator('#guide-panel').isVisible())
+  && await phone.locator('#current-scene').innerText() === '小雁晨钟';
+await phone.setViewportSize({ width: 320, height: 640 });
+report.checks.smallPhoneGuideAccess = await phone.locator('[data-panel="guide"]')
+  .evaluate((button) => button.getBoundingClientRect().right <= innerWidth);
 await writeFile(new URL('browser-report.json', output), JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
 await browser.close();

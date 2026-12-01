@@ -5,6 +5,7 @@ import { CAO_STORAGE } from './cao-storage.ts';
 import { HUAE_LAYOUT } from './huae-complex.ts';
 import { WESTERN_CHANNELS, WESTERN_CROSSINGS, WESTERN_BRIDGE_TOP } from './western-channels.ts';
 import { LONGSHOU_BRIDGE } from './longshou-inlet.ts';
+import { PENGLAI_WALK } from './taiye-walk.ts';
 import { DANFENG_AVENUE, FANGLIN_X, KAIYUAN_STREET_Z, NORTHERN_SITES, NORTHERN_WARDS,
   PALACE_CROSS_STREET, TAIJI, northernLot } from './northern-layout.ts';
 
@@ -26,11 +27,12 @@ const LANDMARKS = [
   local('danfeng-avenue', '丹凤门大街', DANFENG_AVENUE.x, 2,
     (DANFENG_AVENUE.north + DANFENG_AVENUE.south) / 2, 690),
   local('hanyuan', '含元殿', 520, 52, -860 + DAMING_SHIFT_Z, 950, 2),
-  local('xuanzheng', '宣政殿', 520, 25, -928 + DAMING_SHIFT_Z, 760),
+  local('xuanzheng', '宣政殿', 520, 25, -947 + DAMING_SHIFT_Z, 760),
   local('zichen', '紫宸殿', 520, 23, -1012 + DAMING_SHIFT_Z, 760),
   local('linde', '麟德殿', 402, 35, -970 + DAMING_SHIFT_Z, 760),
   local('taiye', '太液池', 603, 12, -1108 + DAMING_SHIFT_Z, 760),
   local('penglai', '蓬莱山岛亭（示意）', 630, 22, -1092 + DAMING_SHIFT_Z, 360),
+  local('penglai-walk', '登岛栈桥（游览示意）', 577, 13.1, PENGLAI_WALK.z + DAMING_SHIFT_Z, 220, 4),
   local('taiye-gallery', '太液池岸廊（示意）', 701, 15, -1101 + DAMING_SHIFT_Z, 300, 4),
   local('daming-garden', '大明宫后苑（示意）', 464, 18, -1137 + DAMING_SHIFT_Z, 440),
   local('taiji-hall', '太极殿', 0, 46, -650, 840, 2),

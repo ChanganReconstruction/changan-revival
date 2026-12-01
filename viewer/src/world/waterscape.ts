@@ -16,6 +16,8 @@ export const TAIYE_OUTLINE: readonly [number, number][] = [
   [66, 1], [54, 12], [52, 29], [37, 36], [24, 30], [13, 40], [-2, 35],
   [-14, 47], [-31, 39], [-35, 26], [-52, 22], [-58, 8], [-70, 4],
 ];
+export const TAIYE_ORIGIN = { x: 626, z: -1090 };
+export const TAIYE_OUTER: readonly [number, number][] = TAIYE_OUTLINE.map(([x, z]) => [x * 1.17, z * 1.19]);
 
 export const LONGCHI_OUTLINE: readonly [number, number][] = [
   [-43, -9], [-38, -20], [-24, -23], [-13, -18], [-5, -22], [8, -18],

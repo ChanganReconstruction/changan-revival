@@ -7,9 +7,10 @@ import type { LandmarkKit } from '../src/world/landmark-kit.ts';
 
 test('丹凤门六实体墩留出五条全深贯通的门道', () => {
   const blocks: Parameters<LandmarkKit['block']>[] = [];
+  const skins: Array<[BufferGeometry, string, number, number, number]> = [];
   const kit = {
     block: (...args: Parameters<LandmarkKit['block']>) => blocks.push(args),
-    batches: { add: () => undefined },
+    batches: { add: (...args: [BufferGeometry, string, number, number, number]) => skins.push(args) },
   } as unknown as LandmarkKit;
   createDanfengGate(kit);
   const plan = DANFENG_LAYOUT;
@@ -25,6 +26,13 @@ test('丹凤门六实体墩留出五条全深贯通的门道', () => {
             && Math.abs(plan.z + dz - z) < d / 2
             && height > y - h / 2 && height < y + h / 2;
           assert.ok(!inside, `${material} 不能堵门道 ${dx}/${dz}/${height}`);
+        }
+        for (const [shape, material, x, y, z] of skins) {
+          shape.computeBoundingBox();
+          const { min, max } = shape.boundingBox!;
+          const lx = plan.x + dx - x, ly = height - y, lz = plan.z + dz - z;
+          assert.ok(!(lx > min.x && lx < max.x && ly > min.y && ly < max.y && lz > min.z && lz < max.z),
+            `${material} 不能堵门道 ${dx}/${dz}/${height}`);
         }
       }
     }

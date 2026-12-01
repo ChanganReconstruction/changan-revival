@@ -1,4 +1,5 @@
 import { IcosahedronGeometry } from 'three';
+import type { PrototypePart } from './architecture';
 import type { LandmarkKit } from './landmark-kit';
 import { functionalPrototype } from './functional-architecture.ts';
 import { officePrototype } from './office-architecture.ts';
@@ -8,6 +9,7 @@ import { proportionPrototype, tintWardPrototype } from './appearance.ts';
 import { CITY_SURFACES } from './land-colors.ts';
 import { gardenGroup, gardenWalk } from './palace-gardens.ts';
 import { random, SEED } from './layout.ts';
+import { buildTaijiMass, type TaijiBlocks } from './taiji-mass.ts';
 import {
   DANFENG_AVENUE, IMPERIAL, KAIYUAN_STREET_Z, NORTHERN_CONNECTORS, NORTHERN_SITES,
   NORTHERN_WARDS, PALACE_CROSS_STREET, TAIJI, northernLot,
@@ -15,8 +17,12 @@ import {
 
 const gardenShrub = new IcosahedronGeometry(1);
 
-export function createImperialCity(kit: LandmarkKit): void {
+export type TaijiLook = 'base' | 'study' | 'mass' | 'dense' | 'mosaic';
+
+export function createImperialCity(kit: LandmarkKit, look: TaijiLook = 'base', grayRoofs = false,
+  taijiBlocks?: TaijiBlocks, doubleEaves = false): void {
   const { block, batches, prototypes, perimeter, tree } = kit;
+  const mass = look === 'mass' || look === 'dense' || look === 'mosaic';
   const wall = (x: number, z: number, w: number, d: number, h: number) => {
     block('earth', x, h / 2, z, w, h, d, 0, '#e4ddd0');
     block('roof', x, h, z, w + 0.3, 0.22, d + 0.3);
@@ -27,7 +33,9 @@ export function createImperialCity(kit: LandmarkKit): void {
   };
   for (const { north, south } of [IMPERIAL, TAIJI]) {
     const mid = (north + south) / 2;
-    block('yard', 0, 0.07, mid, 498, 0.12, south - north, 0, '#e0e0d5');
+    const massGround = mass && north === TAIJI.north;
+    block(massGround ? 'taijiMassGround' : 'yard', 0, 0.07, mid, 498, 0.12, south - north, 0,
+      massGround ? '#9c9990' : look === 'study' && north === TAIJI.north ? '#bfc4c9' : '#e0e0d5');
     for (const x of [-250, 250]) wall(x, mid, 1.4, south - north, north === TAIJI.north ? 7 : 5);
   }
   // 太极宫以外郭北墙为北垣；皇城有自己的北墙，两区之间不再有相叠的墙。
@@ -114,15 +122,44 @@ export function createImperialCity(kit: LandmarkKit): void {
   }
   // 宫皇横街用完整留白截断纵轴，北侧是承天门与分离的太极宫前庭。
   block('road', 0, 0.19, PALACE_CROSS_STREET, 554, 0.12, 34, 0, CITY_SURFACES.crossStreet);
-  block('paving', 0, 0.18, -609, 143, 0.1, 68, 0, '#d8d9d2');
-  block('road', 0, 0.26, -607, 22, 0.06, 63, 0, '#e0d9cc');
-  batches.hall(palacePrototype('gate'), 0, TAIJI.south, 78, 20, 2.55, 0, 0.16);
+  for (const x of [TAIJI.westPartition, TAIJI.eastPartition]) {
+    wall(x, (TAIJI.north + TAIJI.south) / 2, 1.2, TAIJI.south - TAIJI.north, 4.5);
+  }
+  if (mass) buildTaijiMass(kit, look, grayRoofs, taijiBlocks, doubleEaves);
+  else buildTaijiExisting(kit, look === 'study', wall, paving, bed);
+  // 皇城南门保留门墩空隙，门楼不落成阻塞御道的实心住宅。
+  batches.hall(prototypes.hip, 0, IMPERIAL.south, 52, 20, 1.7, 0, 7);
+  for (const x of [-20, 20]) block('vermilion', x, 4, IMPERIAL.south, 12, 8, 10);
+}
+
+function buildTaijiExisting(
+  kit: LandmarkKit, taijiStudy: boolean,
+  wall: (x: number, z: number, w: number, d: number, h: number) => void,
+  paving: (x: number, z: number, w: number, d: number, color?: string) => void,
+  bed: (x: number, z: number, w: number, d: number) => void,
+) {
+  const { block, batches, prototypes, perimeter, tree } = kit;
+  // 只替换实例着色，不复制几何或改写共享原型。
+  const tones = (parts: PrototypePart[], roof: string): PrototypePart[] => !taijiStudy ? parts
+    : parts.map((part) => {
+      const tint = part.material === 'roof' ? roof
+        : part.material === 'vermilion' ? '#ffd0ad'
+          : part.material === 'stone' ? '#f6ece0'
+            : part.material === 'wall' ? '#e7e0d7' : part.tint;
+      return { ...part, tint };
+    });
+  const gate = tones(palacePrototype('gate'), '#b3bdc0');
+  const court = (x: number, z: number, w: number, d: number) =>
+    paving(x, z, w, d, taijiStudy ? '#c0c7d2' : undefined);
+  block('paving', 0, 0.18, -609, 143, 0.1, 68, 0, taijiStudy ? '#bfc7d3' : '#d8d9d2');
+  block('road', 0, 0.26, -607, 22, 0.06, 63, 0, taijiStudy ? '#c9cbd0' : '#e0d9cc');
+  batches.hall(gate, 0, TAIJI.south, 78, 20, 2.55, 0, 0.16);
   // 太极殿前两庑连续而后寝院密集；大殿、门观、庭院不等宽不等高。
-  batches.hall(palacePrototype('state-hall'), 0, -650, 104, 47, 4.15, 0, 0.24);
-  const gallery = functionalPrototype('passage');
-  const audience = paintedPalacePrototype('audience');
-  const residence = paintedPalacePrototype('residence');
-  const sideHall = paintedPalacePrototype('side');
+  batches.hall(tones(palacePrototype('state-hall'), '#d0d9d5'), 0, -650, 104, 47, 4.15, 0, 0.24);
+  const gallery = tones(functionalPrototype('passage'), '#97a4ae');
+  const audience = tones(paintedPalacePrototype('audience'), '#a9b5ba');
+  const residence = tones(paintedPalacePrototype('residence'), '#9daab0');
+  const sideHall = tones(paintedPalacePrototype('side'), '#9daab0');
   for (const side of [-1, 1]) {
     // 承天门内两侧是收窄视线的门侧楼，与沿前庭伸展的低廊错开。
     batches.hall(sideHall, side * 75, -584, 23, 16, 2.1, 0, 0.18);
@@ -133,22 +170,22 @@ export function createImperialCity(kit: LandmarkKit): void {
     batches.hall(residence, side * 79, -670, 27, 16, 1.8, 0, 0.22);
   }
   // 主殿后不是两栋独立住宅：内门、较宽的后殿、小型寝院各自成段。
-  paving(0, -701, 143, 49);
+  court(0, -701, 143, 49);
   for (const side of [-1, 1]) {
     wall(side * 61, -692, 82, 1.15, 3.7);
   }
-  batches.hall(palacePrototype('gate'), 0, -692, 38, 15, 1.62, 0, 0.18);
-  paving(0, -730, 74, 58);
+  batches.hall(gate, 0, -692, 38, 15, 1.62, 0, 0.18);
+  court(0, -730, 74, 58);
   batches.hall(audience, 0, -731, 73, 30, 2.85, 0, 0.18);
   perimeter(0, -781, 74, 55, 3.0, 'wall', 0, 10);
-  paving(0, -781, 69, 50);
+  court(0, -781, 69, 50);
   batches.hall(residence, 0, -790, 54, 23, 2.25, 0, 0.18);
   for (const side of [-1, 1]) {
     batches.hall(gallery, side * 26, -775, 21, 7, 0.86, Math.PI / 2, 0.18);
   }
   // 园景退到正殿之后，不占礼仪中轴。西侧有围廊与对置植床，东侧留作殿院。
   perimeter(-72, -747, 64, 78, 2.9, 'wall', 0, 9);
-  paving(-72, -747, 60, 74);
+  court(-72, -747, 60, 74);
   for (const x of [-86, -58]) {
     bed(x, -745, 18, 25);
     gardenGroup(kit, x, -748, 0.32, 1.12, x);
@@ -160,28 +197,24 @@ export function createImperialCity(kit: LandmarkKit): void {
   batches.hall(gardenPavilion, -46, -744, 36, 6, 0.62, Math.PI / 2, 0.19);
   gardenWalk(kit, [[-72, -708], [-72, -764]], 5, 0.222);
   perimeter(72, -743, 61, 71, 2.9, 'wall', 0, 9);
-  paving(72, -743, 56, 66);
+  court(72, -743, 56, 66);
   batches.hall(audience, 72, -757, 46, 20, 2.05, 0, 0.18);
   for (const x of [50, 94]) gardenGroup(kit, x, -732, 0.2, 0.82, x);
-  // 东宫与掖庭各自围合，内院形制及间距是示意，不以林亭代替掖庭。
-  for (const x of [TAIJI.westPartition, TAIJI.eastPartition]) {
-    wall(x, (TAIJI.north + TAIJI.south) / 2, 1.2, TAIJI.south - TAIJI.north, 4.5);
-  }
   // 东宫单独组织南门、前庭和主殿，略低于太极殿，后院转为居处及侧园。
   perimeter(181, -644, 124, 98, 3.8, 'wall', 0, 34);
   block('wall', 181, 1.9, -693, 34, 3.8, 1);
   block('roof', 181, 3.8, -693, 34, 0.22, 1.35);
-  paving(181, -635, 112, 78);
+  court(181, -635, 112, 78);
   block('road', 181, 0.24, -622, 14, 0.05, 53, 0, '#e0d9cc');
-  batches.hall(palacePrototype('gate'), 181, -595, 42, 16, 1.85, 0, 0.18);
-  batches.hall(palacePrototype('east-hall'), 181, -662, 68, 31, 2.95, 0, 0.2);
+  batches.hall(gate, 181, -595, 42, 16, 1.85, 0, 0.18);
+  batches.hall(tones(palacePrototype('east-hall'), '#a6b3b9'), 181, -662, 68, 31, 2.95, 0, 0.2);
   for (const x of [133, 229]) {
     for (const z of [-620, -638]) {
       batches.hall(gallery, x, z, 20, 10, 1.12, Math.PI / 2, 0.18);
     }
   }
   perimeter(181, -746, 124, 89, 2.9, 'wall', 0, 12);
-  paving(181, -746, 116, 81);
+  court(181, -746, 116, 81);
   batches.hall(residence, 156, -757, 43, 19, 1.72, 0, 0.2);
   batches.hall(gallery, 132, -730, 26, 9, 0.86, Math.PI / 2, 0.18);
   bed(215, -748, 27, 30);
@@ -196,9 +229,6 @@ export function createImperialCity(kit: LandmarkKit): void {
     batches.hall(prototypes.gable, x - w * 0.36, z, d * 0.44, 8, 0.7, Math.PI / 2);
     tree(x + w * 0.29, z + 9, 1.05);
   }
-  // 皇城南门保留门墩空隙，门楼不落成阻塞御道的实心住宅。
-  batches.hall(prototypes.hip, 0, IMPERIAL.south, 52, 20, 1.7, 0, 7);
-  for (const x of [-20, 20]) block('vermilion', x, 4, IMPERIAL.south, 12, 8, 10);
 }
 
 export function createNorthernQuarters(kit: LandmarkKit,

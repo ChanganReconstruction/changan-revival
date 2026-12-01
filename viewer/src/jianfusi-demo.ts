@@ -1,25 +1,7 @@
 import './jianfusi-demo.css';
+import { loadSceneAssets, type SceneAssets } from './scene-assets';
 
 const fadeMs = 240;
-
-type Assets = { video: URL; courtyard: URL };
-
-async function loadAssets(): Promise<Assets> {
-  const base = new URL(import.meta.env.BASE_URL, document.baseURI);
-  const configUrl = new URL('jianfusi.config.json', base);
-  const response = await fetch(configUrl, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const config = await response.json();
-  function assetUrl(value: unknown) {
-    if (typeof value !== 'string' || !value.trim()) throw new Error('资源地址为空');
-    const url = new URL(value, configUrl);
-    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) {
-      throw new Error('请使用 HTTP(S) 资源地址');
-    }
-    return url;
-  }
-  return { video: assetUrl(config?.videoUrl), courtyard: assetUrl(config?.courtyardUrl) };
-}
 
 export function createJianfusiDemo(dialog: HTMLDialogElement, onClose: () => void) {
   const stage = dialog.querySelector<HTMLElement>('.jianfusi-stage')!;
@@ -28,9 +10,9 @@ export function createJianfusiDemo(dialog: HTMLDialogElement, onClose: () => voi
   const back = dialog.querySelector<HTMLButtonElement>('[data-return]')!;
   let cleanup: (() => void) | undefined;
   let opener: HTMLElement | undefined;
-  let assets: Assets | null | undefined;
+  let assets: SceneAssets | null | undefined;
   // 提前读取小配置，不提前加载大资源；通常可以在点击事件内直接播放。
-  const configReady = loadAssets().then(
+  const configReady = loadSceneAssets('jianfusi-courtyard').then(
     (value) => { assets = value; },
     (error) => { assets = null; console.error('无法读取荐福寺资源配置', error); },
   );
@@ -51,17 +33,18 @@ export function createJianfusiDemo(dialog: HTMLDialogElement, onClose: () => voi
     if (!assets) {
       play.hidden = true;
       dialog.dataset.phase = 'error';
-      status.textContent = '资源配置不可用，请检查 jianfusi.config.json 后刷新。';
+      status.textContent = '资源配置不可用，请检查 assets.config.json 后刷新。';
       dialog.showModal();
       return;
     }
-    const courtyard = new URL(assets.courtyard);
+    const courtyard = new URL(assets.scene);
+    const videoUrl = assets.video;
     courtyard.searchParams.set('embed', '1');
     courtyard.searchParams.set('parentOrigin', location.origin);
     const courtyardOrigin = courtyard.origin;
     const session = new AbortController();
     const { signal } = session;
-    let videoFinished = false;
+    let videoFinished = !videoUrl;
     let sceneReady = false;
     let failed = false;
     let revealing = false;
@@ -75,9 +58,9 @@ export function createJianfusiDemo(dialog: HTMLDialogElement, onClose: () => voi
     frame.inert = true;
     frame.tabIndex = -1;
     frame.setAttribute('aria-hidden', 'true');
-    dialog.dataset.phase = 'video';
+    dialog.dataset.phase = videoUrl ? 'video' : 'waiting';
     play.hidden = true;
-    status.textContent = '正在播放引入短片';
+    status.textContent = videoUrl ? '正在播放引入短片' : '正在准备庭院首帧…';
 
     function finishReveal() {
       if (failed || signal.aborted) return;
@@ -115,9 +98,11 @@ export function createJianfusiDemo(dialog: HTMLDialogElement, onClose: () => voi
       session.abort();
       window.clearTimeout(timeout);
       window.clearTimeout(fade);
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
+      if (videoUrl) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      }
     };
 
     window.addEventListener('message', (event) => {
@@ -163,11 +148,13 @@ export function createJianfusiDemo(dialog: HTMLDialogElement, onClose: () => voi
         }
       }, { signal });
     }
-    video.src = assets.video.href;
     frame.src = courtyard.href;
-    stage.replaceChildren(frame, video);
+    if (videoUrl) {
+      video.src = videoUrl.href;
+      stage.replaceChildren(frame, video);
+    } else stage.replaceChildren(frame);
     dialog.showModal();
-    playVideo();
+    if (videoUrl) playVideo();
   }
 
   return { open, get active() { return dialog.open; } };

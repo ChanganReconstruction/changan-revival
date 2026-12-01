@@ -1,9 +1,26 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CLASSIC_VIEWS, CITY, isDryShore, makeWards, QUJIANG, random, VIEWS }
+import { BASIN_ORBIT_LIMIT, CLASSIC_VIEWS, CITY, CITY_ORBIT_LIMIT, isDryShore, makeWards, QUJIANG, random, VIEWS }
   from '../src/world/layout.ts';
 import { hallPrototype, roofGeometry, towerPrototype } from '../src/world/architecture.ts';
 import { districtFor, sampleHeights } from '../src/world/districts.ts';
+
+test('全城从东南低角度斜望，山川机位有独立的远眺范围', () => {
+  for (const [id, { position, target }] of Object.entries(VIEWS)) {
+    const [x, y, z] = position.map((value, index) => value - target[index]);
+    const distance = Math.hypot(x, y, z);
+    if (id === 'basin') {
+      assert.ok(distance > CITY_ORBIT_LIMIT && distance < BASIN_ORBIT_LIMIT);
+    } else {
+      assert.ok(distance < CITY_ORBIT_LIMIT, id);
+    }
+    if (id === 'city') {
+      assert.ok(x > 0 && z > 0);
+      const pitch = Math.atan2(y, Math.hypot(x, z)) * 180 / Math.PI;
+      assert.ok(pitch > 20 && pitch < 23);
+    }
+  }
+});
 
 test('108个坊位唯一，且位于外郭城内', () => {
   const wards = makeWards();
@@ -119,7 +136,7 @@ test('两层阁楼的屋檐留空且二层不被完整下层屋顶截断', () =>
 });
 
 test('所有机位有有效目标与相机位置', () => {
-  assert.equal(Object.keys(VIEWS).length, 23);
+  assert.equal(Object.keys(VIEWS).length, 25);
   assert.equal(CLASSIC_VIEWS.length, 18);
   assert.equal(new Set(CLASSIC_VIEWS).size, 18);
   assert.ok(CLASSIC_VIEWS.every((id) => VIEWS[id]));

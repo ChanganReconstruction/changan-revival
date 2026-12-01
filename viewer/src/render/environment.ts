@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { mountainGeometry, weiRiverGeometry } from '../world/regional-landscape.ts';
 import type { Materials } from './materials';
 import { groundColorAt } from '../world/land-colors.ts';
+import { damingLightWeight } from './palace-light.ts';
+import { TAIJI } from '../world/northern-layout.ts';
 
 function countrysideMap(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -58,14 +60,29 @@ const PALETTES: Record<Hour, {
   },
 };
 
+const TAIJI_SIDE_LIGHT = {
+  ...PALETTES.golden,
+  sun: '#ffdeb5',
+  ambient: '#b6cbed',
+  intensity: 3.65,
+  ambientPower: 0.93,
+  direction: [850, 425, 395],
+};
+
+// 人视对照只旋转日照方位；保留原有太阳高度、色温与补光。
+const TAIJI_ROUTE_DIRECTION = [1000, 240, 650] as const;
+
 export class Environment {
   readonly sun: THREE.DirectionalLight;
   readonly ambient: THREE.HemisphereLight;
   private sky: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   hour: Hour = 'golden';
   private shadowKey = '';
+  private readonly coolerShade = new THREE.Color('#a9bed6');
+  private readonly warmStoneBounce = new THREE.Color('#9d8c7a');
 
-  constructor(private scene: THREE.Scene, private materials: Materials) {
+  constructor(private scene: THREE.Scene, private materials: Materials,
+    private taijiStudy = false, private taijiRouteLight = false) {
     scene.fog = new THREE.FogExp2('#c8bea2', 0.00019);
     this.sun = new THREE.DirectionalLight('#ffdda3', 3.3);
     this.sun.castShadow = true;
@@ -154,9 +171,6 @@ export class Environment {
     this.hour = hour;
     this.sky.material.uniforms.top.value.set(palette.sky);
     this.sky.material.uniforms.bottom.value.set(palette.horizon);
-    this.sky.material.uniforms.orbColor.value.set(palette.sun);
-    this.sky.material.uniforms.lightDirection.value
-      .set(palette.direction[0], palette.direction[1], palette.direction[2]).normalize();
     this.sky.material.uniforms.nightMode.value = hour === 'night' ? 1 : 0;
     const fog = this.scene.fog as THREE.FogExp2;
     fog.color.set(palette.fog);
@@ -174,17 +188,34 @@ export class Environment {
 
   update(camera: THREE.Camera, target: THREE.Vector3) {
     this.sky.position.copy(camera.position);
-    const direction = PALETTES[this.hour].direction;
     // 阴影聚焦当前观察区域；鸟瞰扩大覆盖，近景保留檐柱接触层次。
     const distance = camera.position.distanceTo(target);
+    const taijiFocus = this.hour === 'golden' && distance < 700
+      && target.x >= TAIJI.west && target.x <= TAIJI.east
+      && target.z >= TAIJI.north && target.z <= TAIJI.south;
+    const study = this.taijiStudy && taijiFocus;
+    const routeLight = this.taijiRouteLight && taijiFocus;
+    const palette = study ? TAIJI_SIDE_LIGHT : PALETTES[this.hour];
+    const direction = routeLight ? TAIJI_ROUTE_DIRECTION : palette.direction;
+    const palace = this.hour === 'night' ? 0 : damingLightWeight(target.x, target.z, distance);
+    this.sun.color.set(palette.sun);
+    this.ambient.color.set(palette.ambient).lerp(this.coolerShade, palace * 0.66);
+    this.ambient.groundColor.set(study ? '#8898aa' : '#82908b').lerp(this.warmStoneBounce, palace * 0.75);
+    this.ambient.intensity = palette.ambientPower * (1 - palace * 0.39);
+    this.sun.intensity = palette.intensity * (1 + palace * 0.095);
+    // 近景阴影贴近墙脚；城景保持原偏移以避免大范围阴影斑驳。
+    const biasStep = study ? 4 : Math.round(palace * 4);
+    this.sun.shadow.normalBias = 0.5 - biasStep * 0.075;
     const range = THREE.MathUtils.clamp(Math.ceil(distance * 0.48 / 12) * 12, 95, 1150);
     const step = Math.max(0.25, range / 256);
     const cx = Math.round(target.x / step) * step;
     const cy = Math.round(target.y / step) * step;
     const cz = Math.round(target.z / step) * step;
-    const key = `${this.hour}:${range}:${cx}:${cy}:${cz}`;
+    const key = `${this.hour}:${study}:${routeLight}:${range}:${cx}:${cy}:${cz}:${biasStep}`;
     if (key === this.shadowKey) return false;
     this.shadowKey = key;
+    this.sky.material.uniforms.lightDirection.value.set(direction[0], direction[1], direction[2]).normalize();
+    this.sky.material.uniforms.orbColor.value.copy(this.sun.color);
     const shadowCamera = this.sun.shadow.camera;
     shadowCamera.left = shadowCamera.bottom = -range;
     shadowCamera.right = shadowCamera.top = range;
