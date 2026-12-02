@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#f3eddf" />
+        <title>平康坊 · 千户试绘</title>
+    </head>
+    <body>
+        <header class="mast">
+            <div class="edition"><span class="seal">平</span> 长安复原图志 <span class="muted">／</span> 坊里试点</div>
+            <a href="./index.html">返回长安全城 ↗</a>
+        </header>
+        <main>
+            <div class="intro">
+                <div>
+                    <p class="kicker">天宝九载 · 750 CE <span>／</span> 独立试点</p>
+                    <h1>平康坊<span>千户试绘</span></h1>
+                    <p>先排一千户，再看一座坊。沿街分院，几户共用一处院门。</p>
+                </div>
+                <dl class="metrics">
+                    <div><dt>规划住户</dt><dd id="total">—</dd></div>
+                    <div><dt>住宅院落</dt><dd id="courts">—</dd></div>
+                    <div><dt>工作坊框</dt><dd>955.5 × 514.5 <small>米</small></dd></div>
+                </dl>
+            </div>
+            <div class="atlas">
+                <section class="plate" aria-label="平康坊试绘图">
+                    <div class="plate-bar">
+                        <fieldset class="views" aria-label="切换视图">
+                            <button type="button" data-view="plan" aria-pressed="true">用地与户数</button>
+                            <button type="button" data-view="overview" aria-pressed="false">色块鸟瞰</button>
+                            <button type="button" data-view="lane" aria-pressed="false">南门以东</button>
+                        </fieldset>
+                        <button type="button" id="reset-view" hidden>复位视角</button>
+                    </div>
+                    <div class="stage">
+                        <div id="plan"></div>
+                        <canvas id="scene" aria-label="平康坊三维色块模型" hidden></canvas>
+                        <p id="scene-status" role="status" hidden></p>
+                    </div>
+                    <div class="caption"><span class="plate-no">图 01</span><span id="caption">点选一间住宅或一座院落，查看从户门到支巷的出入路径。</span></div>
+                </section>
+                <aside class="ledger" aria-label="坊图清册">
+                    <div class="ledger-heading"><h2>坊图清册</h2><span>试绘 · 01</span></div>
+                    <table>
+                        <caption>各区住户与院落</caption>
+                        <thead><tr><th scope="col">片区</th><th scope="col">住户</th><th scope="col">院落</th></tr></thead>
+                        <tbody id="sectors"></tbody>
+                    </table>
+                    <section id="legend" aria-label="用地面积"></section>
+                    <form id="lookup">
+                        <label for="home-id">查找住户 / 院落</label>
+                        <div><input id="home-id" type="text" maxlength="12" placeholder="H0001 或 Y001" required /><button type="submit">定位</button></div>
+                    </form>
+                    <div id="selection" aria-live="polite">院内浅色线为分户边界，深色块为主体屋身。户数不含寺观和大宅。</div>
+                </aside>
+            </div>
+            <footer><strong>图面说明</strong>　1,000 户是设计容量，不是天宝平康坊的户籍数。坊界尺寸、十字街和四门沿用现有试绘方案，北门与东门仍待核。寺观与宅第只借用相对方位，地块范围、分户、建筑和巷道均为展示假设。</footer>
+        </main>
+        <script type="module" src="/src/pingkang-pilot/main.ts"></script>
+    </body>
+</html>

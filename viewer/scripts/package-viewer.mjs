@@ -21,7 +21,17 @@ try {
     const temporary = join(staging, archive);
     execFileSync(
         "tar",
-        ["-C", dist, "-czf", temporary, "index.html", "assets", license],
+        [
+            "-C",
+            dist,
+            "-czf",
+            temporary,
+            "index.html",
+            "pingkang.html",
+            "house-study.html",
+            "assets",
+            license,
+        ],
         { stdio: "inherit" },
     );
     await rename(temporary, join(output, archive));

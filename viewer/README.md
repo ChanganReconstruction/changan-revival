@@ -335,6 +335,8 @@ pnpm prepare:scene
 **太极宫默认预览**：普通预览采用小院分组、青灰瓦、压低加宽的重檐和主殿暖棕红强调色。
 用 `?view=taiji` 看远景，或用 `?view=taijiNear` 看前庭近鸟瞰，不必加实验参数。
 
+**平康坊千户试点（独立页）**：启动 viewer 后打开 [`/pingkang.html`](./pingkang.html)，可切换用地与户数、色块鸟瞰、南门以东；清册按片区汇总，平面可检索 `H0001`（住户）或 `Y001`（院落），并检查从户门到共用院门、支巷的路径。用地、院落和三维民居共用 `src/pingkang-pilot/plan.ts` 的同一份米制布局。1,000 户为试点容量，不是平康坊历史户籍；尺寸、门街和寺宅方位沿用[平康坊试绘资料](../reconstructions/changan-tianbao/pingkang/README.md)，分户和建筑色块均为展示假设。该页随 viewer 构建和打包，不替换全城的街巷样板。
+
 **平康坊街巷样板（天宝九载参照）**：用 `?view=pingkang&hour=golden` 看全坊，`view=pingkangGate`
 看南门，`view=pingkangLane` 看入坊东转后的民居街。民居街可用同一机位和时辰，
 切换 `pingkangLook=grouped`（默认，留一条连接十字街的支巷）和 `pingkangLook=linear`（沿街连续排布）。
