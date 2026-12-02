@@ -54,20 +54,8 @@ export function createStreetScenes(kit: LandmarkKit): void {
   const paving = box;
   batches.add(paving, 'earth', -905, -0.02, -73, 130, 0.08, 78, 0, '#b8a27c');
 
-  // E1-7已有坊门堂，侧置钟鼓楼，不叠完整门楼。
-  batches.add(box, 'stone', 80, 0.24, 467,
-    20, 0.45, 10, 0, '#b9a889');
-  for (const x of [75, 85]) {
-    batches.add(box, 'wood', x, 2.1, 464,
-      0.35, 4.2, 0.35, x < 80 ? -0.38 : 0.38, '#7a4930');
-    batches.add(box, 'wood', x, 2.1, 464,
-      4.2, 0.35, 0.35, x < 80 ? -0.38 : 0.38, '#7a4930');
-  }
+  // E1-7保留侧置钟鼓楼；南门铺面与沿墙街缘由街段样板统一布置。
   batches.hall(functionalPrototype('drum'), 112, 458, 11, 10, 1.12);
-  for (const x of [68, 92]) {
-    batches.add(box, 'wood', x, 3, 464, 0.14, 6, 0.14);
-    batches.add(ico, 'lamp', x, 6.1, 464, 0.42, 0.48, 0.42);
-  }
 
   kit.tree(228, 540, 0.65);
 

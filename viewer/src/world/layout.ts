@@ -140,8 +140,8 @@ export const VIEWS: Record<string, ViewPreset> = {
   },
   wardGate: {
     name: '坊门昼启', subtitle: '日开夜合 · 坊门有序',
-    description: '开明坊门道保持真实贯通，钟鼓楼退居一侧。切换夜色，可见两扇坊门闭合。',
-    position: [110, 15, 505], target: [84, 4, 462],
+    description: '贴街看开明坊南门的墙脚、出檐和入坊通道。街段为展示样板，夜色中两扇坊门闭合。',
+    position: [107, 7.6, 480], target: [88, 3, 462],
   },
   lane: {
     name: '巷曲井台', subtitle: '槐下提水 · 街坊日常',

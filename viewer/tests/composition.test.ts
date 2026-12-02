@@ -5,6 +5,8 @@ import { planWardGround } from '../src/world/ground-cover.ts';
 import { makeWards } from '../src/world/layout.ts';
 import { buildWardInterior, planWard } from '../src/world/ward-composition.ts';
 import { PAGODAS } from '../src/world/temple-pagodas.ts';
+import type { LandmarkKit } from '../src/world/landmark-kit.ts';
+import { buildWardApproach, buildWardFrontage, WARD_FRONTAGE_SAMPLE } from '../src/world/ward-frontage.ts';
 
 const intersects = (a: { x: number; z: number; width: number; depth: number },
   b: { x: number; z: number; width: number; depth: number }) =>
@@ -152,6 +154,30 @@ test('既有曲井台广场与坊门侧鼓楼均留足净空', () => {
   assert.ok(gateWard.keepouts.some((area) => area.x === 112 && area.z === 458));
   assert.ok(gateWard.houses.every((house) => gateWard.keepouts.every((area) =>
     !intersects(house, area))));
+});
+
+test('开明坊外街样板复用同一压顶断面，坊门与路缘保留净宽', () => {
+  const ward = makeWards().find(({ id }) => id === WARD_FRONTAGE_SAMPLE)!;
+  const blocks: Parameters<LandmarkKit['block']>[] = [];
+  const copings: Parameters<LandmarkKit['batches']['add']>[] = [];
+  const kit = {
+    block: (...args: Parameters<LandmarkKit['block']>) => { blocks.push(args); },
+    batches: { add: (...args: Parameters<LandmarkKit['batches']['add']>) => { copings.push(args); } },
+  } as unknown as LandmarkKit;
+  buildWardFrontage(kit, ward, 0);
+  assert.equal(new Set(copings.map(([shape]) => shape)).size, 1);
+  for (const side of [-1, 1]) {
+    const bounds = copings.filter(([, , x]) => Math.sign(x - ward.x) === side)
+      .map(([, , x, , , width]) => [Math.abs(x - ward.x) - width! / 2, Math.abs(x - ward.x) + width! / 2]);
+    assert.deepEqual(bounds.map(([start]) => start), [3, ...bounds.slice(0, -1).map(([, end]) => end)]);
+    assert.equal(bounds.at(-1)?.[1], ward.width / 2);
+  }
+  buildWardApproach(kit, ward, 0);
+  assert.ok(blocks.filter(([material]) => material !== 'paving')
+    .every(([, x, , , width]) => Math.abs(x - ward.x) - width / 2 >= 3 - 1e-8));
+  const entries = blocks.filter(([material]) => material === 'paving');
+  assert.equal(entries.length, 1);
+  assert.ok(entries[0][2] + entries[0][5] / 2 <= .2, '入口不再突起为大块台面');
 });
 
 test('西南六坊按相对坊序落位，仅保留局部园圃', () => {

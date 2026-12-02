@@ -8,6 +8,7 @@ import { createPalaces } from './palaces';
 import { createStreetScenes } from './street-scenes';
 import { CITY, makeWards, random, SEED, type Ward } from './layout';
 import { buildWardInterior } from './ward-composition';
+import { buildWardApproach, buildWardFrontage, WARD_FRONTAGE_SAMPLE } from './ward-frontage';
 import { createMarkets } from './markets';
 import { createImperialCity, createNorthernQuarters, type TaijiLook } from './imperial-city';
 import type { TaijiBlocks } from './taiji-mass';
@@ -73,11 +74,12 @@ export function createCity(
 
   const perimeter = (
     x: number, z: number, w: number, d: number, h = 3, material: MaterialKey = 'earth',
-    y = 0, gate = 6,
+    y = 0, gate = 6, customSouth = false,
   ) => {
     for (const sign of [-1, 1]) {
       block(material, x + sign * w / 2, y + h / 2, z, 1, h, d);
       block('roof', x + sign * w / 2, y + h, z, 1.35, 0.22, d + 0.6);
+      if (sign === 1 && customSouth) continue;
       for (const edge of [-1, 1]) {
         const segment = (w - gate) / 2;
         const cx = x + edge * (gate / 2 + segment / 2);
@@ -88,7 +90,12 @@ export function createCity(
   };
 
   const wardShell = (ward: Ward, y = 0) => {
-    perimeter(ward.x, ward.z, ward.width, ward.depth, 3.4, 'earth', y);
+    const sample = ward.id === WARD_FRONTAGE_SAMPLE;
+    perimeter(ward.x, ward.z, ward.width, ward.depth, 3.4, 'earth', y, 6, sample);
+    if (sample) {
+      buildWardFrontage(kit, ward, y);
+      buildWardApproach(kit, ward, y);
+    }
     batches.hall(functionalPrototype('passage'),
       ward.x, ward.z + ward.depth / 2, 8, 4.5, 0.84, 0, y);
     if (y > 0) {
