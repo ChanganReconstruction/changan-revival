@@ -263,6 +263,8 @@ AERIAL_DIST=1 LABELS=1 VIEWS=northwest,northeast,taiji,imperial,hanyuanDetail,xi
 
 ## 操作与样板入口
 
+在代码里复用建筑、道路或山水模型时，见[模型工厂索引](模型工厂索引.md)，可按对象查源码、调用方式和预览入口。
+
 **外部场景配置**：[`config/scenes.json`](config/scenes.json) 是唯一纳入 Git 的场景清单。
 每条记录填写实际的 `sceneUrl` 与可选的 `videoUrl`，不要求资源改名或搬迁。
 完整 HTTP(S) 地址直接使用；相对地址按 `ASSET_BASE_URL` 解析。
