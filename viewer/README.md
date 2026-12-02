@@ -360,6 +360,18 @@ pnpm prepare:scene
 加 `&taijiBlocks=accent` 可单独试主殿略鲜的暖棕红立面（墙身与柱子），不改瓦色、院地、树冠或日照；
 这一项可与 `taijiEaves=double` 叠加，其他 `taijiBlocks` 选项不与重檐叠加。
 
+**含元殿瓦面试验（不改变默认材质）**：在同一机位、时辰和画质下，可用 `?view=palace` 看原版，
+加 `&hanyuanRoof=pbr` 看程序底色与 PBR 瓦面，加 `&hanyuanRoof=generated` 只把 PBR 的底色素材换成生图陶土。
+两种 PBR 共用程序生成的法线和粗糙度，不改变几何、檐口瓦当或其他建筑。瓦色与瓦形均属展示试验，并非考古证据。
+可从一张正视、无阴影的陶土图准备本地贴图：
+
+```sh
+node viewer/scripts/prepare-hanyuan-ceramic.mjs build/hanyuan-ceramic-source.png
+```
+
+脚本写入本地 `viewer/public/hanyuan-ceramic.webp`（不进 Git，也不随标准发布包复制）。
+要在发布站试验，另把它放到 Viewer 的公开根路径。图缺失时 `generated` 回退到程序 PBR。
+
 ```text
 ?view=city&q=medium
 ?view=craft&hour=day&q=medium

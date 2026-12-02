@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { random } from '../world/layout';
 import { damingTexture } from './daming-textures';
+import { hanyuanDressedStone, hanyuanPaint, hanyuanSlabs } from './hanyuan-finishes';
 
 function surface(kind: 'roof' | 'earth' | 'stone' | 'wall' | 'facade'): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -160,6 +161,7 @@ export function createMaterials() {
   const lambert = (color: string, extra: THREE.MeshLambertMaterialParameters = {}) =>
     new THREE.MeshLambertMaterial({ color, ...extra });
   const flagstone = damingTexture('flagstone'), brick = damingTexture('brick');
+  const damingRoof = lambert('#d5d6cb', { map: damingTexture('roof'), side: THREE.DoubleSide });
   return {
     // 中性纹理配材质底色，避免米黄贴图、米黄材质和实例色连续相乘。
     roof: lambert('#a5b2bb', { map: roofMap, side: THREE.DoubleSide }),
@@ -174,7 +176,16 @@ export function createMaterials() {
     palaceFacade: lambert('#ffffff', { map: palaceFacade() }),
     damingFlagstone: standard('#e4e1da', { map: flagstone, bumpMap: flagstone, bumpScale: 0.04 }),
     damingBrick: standard('#e1dcd4', { map: brick, bumpMap: brick, bumpScale: 0.025 }),
-    damingRoof: lambert('#d5d6cb', { map: damingTexture('roof'), side: THREE.DoubleSide }),
+    damingRoof,
+    hanyuanRoof: damingRoof as THREE.MeshLambertMaterial | THREE.MeshStandardMaterial,
+    hanyuanPaint: lambert('#ffffff', { name: 'Hanyuan · painted timber', map: hanyuanPaint() }),
+    hanyuanWornPaint: lambert('#ffffff', { name: 'Hanyuan · column paint sample', map: hanyuanPaint(true) }),
+    hanyuanSlabs: standard('#ffffff', {
+      name: 'Hanyuan · stone slabs', ...hanyuanSlabs(), roughness: .98, bumpScale: .035,
+    }),
+    hanyuanDressedStone: lambert('#ffffff', {
+      name: 'Hanyuan · platform stone sample', map: hanyuanDressedStone(), vertexColors: true,
+    }),
     damingTimber: lambert('#ffffff', { map: damingTexture('timber') }),
     damingScreen: lambert('#ffffff', { map: damingTexture('screen') }),
     damingFacade: lambert('#ffffff', { map: damingTexture('facade'), side: THREE.DoubleSide }),

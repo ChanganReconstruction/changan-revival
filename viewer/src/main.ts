@@ -6,6 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createMaterials } from './render/materials';
+import { hanyuanRoofMaterial } from './render/hanyuan-roof';
 import { Environment, type Hour } from './render/environment';
 import { CityActivity } from './render/city-activity';
 import { createCity } from './world/city';
@@ -109,6 +110,7 @@ async function start() {
     taijiLook === 'mosaic' && params.get('taijiLight') === 'side');
   // 先让加载界面完成一帧，再生成城市，避免首屏无反馈。
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  materials.hanyuanRoof = await hanyuanRoofMaterial(params.get('hanyuanRoof'), materials.damingRoof);
   const blocks = params.get('taijiBlocks') ?? (defaultTaiji ? 'accent' : null);
   const doubleEaves = (params.get('taijiEaves') ?? (defaultTaiji ? 'double' : null)) === 'double';
   const grayRoofs = (params.get('taijiRoof') ?? (defaultTaiji ? 'gray' : null)) === 'gray';
