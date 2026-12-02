@@ -44,7 +44,7 @@ const NAMED: Record<string, Partial<DistrictProfile>> = {
   'E2-1': { feature: '国子监意象 · 讲堂与庭院', family: 'office' },
   'E3-1': { feature: '府第意象 · 多进深院', family: 'manor' },
   'E3-2': { feature: '乐器作坊 · 邸店巷曲', family: 'artisan' },
-  'E3-3': { feature: '北里意象 · 举子与街肆', family: 'artisan' },
+  'E3-3': { feature: '天宝街坊样板 · 民居、寺院与宅第', family: 'dense' },
   'E3-5': { feature: '宅第意象 · 大院与附院', family: 'manor' },
   'W3-1': { feature: '贵戚宅第意象 · 府院与园圃', family: 'manor' },
   'W3-2': { feature: '金银铺意象 · 小铺连巷', family: 'artisan' },

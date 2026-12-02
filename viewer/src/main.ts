@@ -116,7 +116,8 @@ async function start() {
   const grayRoofs = (params.get('taijiRoof') ?? (defaultTaiji ? 'gray' : null)) === 'gray';
   const taijiBlocks = (blocks === 'court' || blocks === 'palette' || blocks === 'both' || blocks === 'accent')
     ? blocks : undefined;
-  const city = createCity(scene, materials, taijiLook, grayRoofs, taijiBlocks, doubleEaves);
+  const pingkangLook = params.get('pingkangLook') === 'linear' ? 'linear' : 'grouped';
+  const city = createCity(scene, materials, taijiLook, grayRoofs, taijiBlocks, doubleEaves, pingkangLook);
   const activity = new CityActivity(scene, city.wards, city.roadHeight);
   let activityEnabled = params.get('activity') !== '0' && !reducedMotion;
   let activityHour: Hour = environment.hour;
@@ -424,6 +425,8 @@ async function start() {
     clearJianfusiSelection();
     if (id === 'curfew') setHour('night');
     activeView = id;
+    camera.near = view.eyeLevel ? 0.35 : 5;
+    camera.updateProjectionMatrix();
     walkEnter.hidden = !Object.hasOwn(WALK_ENTRIES, id);
     document.querySelectorAll('[data-ward].selected').forEach((item) => {
       item.classList.remove('selected');

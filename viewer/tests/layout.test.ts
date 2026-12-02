@@ -136,7 +136,7 @@ test('两层阁楼的屋檐留空且二层不被完整下层屋顶截断', () =>
 });
 
 test('所有机位有有效目标与相机位置', () => {
-  assert.equal(Object.keys(VIEWS).length, 25);
+  assert.equal(Object.keys(VIEWS).length, 28);
   assert.equal(CLASSIC_VIEWS.length, 18);
   assert.equal(new Set(CLASSIC_VIEWS).size, 18);
   assert.ok(CLASSIC_VIEWS.every((id) => VIEWS[id]));

@@ -1,4 +1,5 @@
 import { nearQujiang } from './water-layout.ts';
+import { PINGKANG_LANE, PINGKANG_STREET, PINGKANG_WARD } from './pingkang-plan.ts';
 
 export type WardKind = 'homes' | 'manor' | 'temple' | 'market' | 'garden';
 export interface Ward {
@@ -85,12 +86,38 @@ export interface ViewPreset {
   description: string;
   position: [number, number, number];
   target: [number, number, number];
+  eyeLevel?: boolean;
 }
 
 export const CITY_ORBIT_LIMIT = 4400;
 export const BASIN_ORBIT_LIMIT = 6500;
 
+const pingkang = makeWards().find(({ id }) => id === PINGKANG_WARD)!;
+const pingkangPoint = (x: number, y: number, z: number): [number, number, number] =>
+  [pingkang.x + x, y, pingkang.z + z];
+
 export const VIEWS: Record<string, ViewPreset> = {
+  pingkang: {
+    name: '平康坊 · 全坊',
+    subtitle: '天宝九载参照 · 坊墙、街巷与院群',
+    description: '俯看十字街、民居与东南寺宅的疏密。使用全城压缩坊框，街线、坊门、院界与建筑均非本址测绘。',
+    position: pingkangPoint(93, 123, 109), target: pingkangPoint(1, 0, 5),
+  },
+  pingkangGate: {
+    name: '平康坊 · 南门',
+    subtitle: '坊外街 → 南门 → 坊内主街',
+    description: '站在坊外街看实际留空的门道。南门位置、尺度与形制为展示假设。',
+    position: pingkangPoint(-0.9, 1.75, 51), target: pingkangPoint(0, 0.45, 24),
+    eyeLevel: true,
+  },
+  pingkangLane: {
+    name: '平康坊 · 民居街巷',
+    subtitle: '南门内东转 · 低墙、檐线与院口',
+    description: '从南侧街口穿过民居檐线看坊内十字街。两版保留同样的院落尺寸和构件，只比较沿街排列与支巷开口。',
+    position: pingkangPoint(PINGKANG_LANE - 2, 1.78, PINGKANG_STREET + 1.2),
+    target: pingkangPoint(PINGKANG_LANE + 6, 0.5, -3),
+    eyeLevel: true,
+  },
   basin: {
     name: '山川形胜', subtitle: '南山北渭 · 方位示意',
     description: '南望终南山，北见渭水。当前仅落地南山北渭骨架；河岸为压缩示意，'

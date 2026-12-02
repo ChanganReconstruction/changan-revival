@@ -335,6 +335,15 @@ pnpm prepare:scene
 **太极宫默认预览**：普通预览采用小院分组、青灰瓦、压低加宽的重檐和主殿暖棕红强调色。
 用 `?view=taiji` 看远景，或用 `?view=taijiNear` 看前庭近鸟瞰，不必加实验参数。
 
+**平康坊街巷样板（天宝九载参照）**：用 `?view=pingkang&hour=golden` 看全坊，`view=pingkangGate`
+看南门，`view=pingkangLane` 看入坊东转后的民居街。民居街可用同一机位和时辰，
+切换 `pingkangLook=grouped`（默认，留一条连接十字街的支巷）和 `pingkangLook=linear`（沿街连续排布）。
+两版使用相同的住宅院落清单和尺寸。小宅、带厢房的大院与树院错落成组，街巷和院心保持净空；
+只借太极宫样板的疏密组织，不沿用宫殿样式或配色。约 1000 户仅为讨论密度的参考，不对应模型的院数或栋数。
+沿用 viewer 的压缩坊框，不是米制复原；菩提寺在南门东、李林甫宅在寺东、万安观在西南隅，
+见[平康坊资料汇编](../reconstructions/changan-tianbao/pingkang/README.md#a3-对象间关系)。
+墙门、街线、院界及具体形制均为展示假设，不纳入晚唐北里三曲。
+
 **太极宫殿群光色对照**：`?view=taiji&hour=golden&q=medium&taijiLook=base` 为基准，将 `base` 换成 `study`
 看暖侧光、冷补光与殿顶、台基、院坪的色调试验。两版共用布局、几何和贴图；实验日照只在
 金色时段近看太极宫时启用（同屏背景也接受这束光）。此为美术对照，不作历史配色结论。

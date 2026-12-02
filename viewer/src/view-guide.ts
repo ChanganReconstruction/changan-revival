@@ -1,7 +1,8 @@
 import { CLASSIC_VIEWS, VIEWS } from './world/layout.ts';
 
 export const viewKeys: string[] = [
-  'city', 'basin', ...CLASSIC_VIEWS, 'manor', 'artisan', 'craft', 'taiji', 'taijiNear',
+  'city', 'basin', ...CLASSIC_VIEWS, 'manor', 'artisan',
+  'pingkang', 'pingkangGate', 'pingkangLane', 'craft', 'taiji', 'taijiNear',
 ];
 
 export const viewGroups = [
@@ -16,6 +17,8 @@ export const viewGroups = [
     ['market', '西市'], ['eastMarket', '东市'], ['wardGate', '开明坊 坊门 钟鼓楼'],
     ['lane', '昌乐坊 水井'], ['jinguang', '金光门 驼队'], ['curfew', '开明坊 坊门 夜景'],
     ['manor', '永兴坊 宅第'], ['artisan', '崇仁坊 作坊'], ['craft', '民居 院落'],
+    ['pingkang', '平康坊 菩提寺 李林甫宅 万安观'],
+    ['pingkangGate', '平康坊 坊门'], ['pingkangLane', '平康坊 民居 支巷'],
   ] },
   { name: '寺塔与园林', scenes: [
     ['pagoda', '大雁塔 慈恩寺'], ['xiaoyanta', '小雁塔 荐福寺 安仁坊'],
