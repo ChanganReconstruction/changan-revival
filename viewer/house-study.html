@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>建筑与山水环境样板 · 长安复原图志</title>
+    </head>
+    <body>
+        <main>
+            <header>
+                <p>长安复原图志 / 三维样板</p>
+                <h1>建筑与山水环境</h1>
+                <p>对照建筑、构件与成品园林，也可单独查看植栽和湖池。</p>
+            </header>
+            <fieldset aria-label="样板类别">
+                <button type="button" id="building-section-button" aria-controls="building-section" aria-pressed="true">建筑样板</button>
+                <button type="button" id="landscape-section-button" aria-controls="landscape-section" aria-pressed="false">山水环境</button>
+                <button type="button" id="roads-section-button" aria-controls="roads-section" aria-pressed="false">道路工厂</button>
+            </fieldset>
+            <section id="building-section" aria-label="建筑样板">
+            <fieldset aria-label="建筑样板对照">
+                <button type="button" data-view="buildings" aria-pressed="true">六种住宅单体</button>
+                <button type="button" data-view="houseCourts" aria-pressed="false">三套住宅院落</button>
+                <button type="button" data-view="houseLane" aria-pressed="false">住宅巷口平视</button>
+                <button type="button" data-view="palaceBuildings" aria-pressed="false">宫殿样板</button>
+                <button type="button" data-view="openBuildings" aria-pressed="false">五种开敞建筑</button>
+                <button type="button" data-view="commerce" aria-pressed="false">五种商业建筑</button>
+                <button type="button" data-view="commerceSpecial" aria-pressed="false">酒铺・彩缬・茶铺・听乐堂</button>
+                <button type="button" data-view="commerceSides" aria-pressed="false">商业侧立面</button>
+                <button type="button" data-view="commerceStreet" aria-pressed="false">商业短街</button>
+                <button type="button" data-view="commerceCourt" aria-pressed="false">听乐堂近看</button>
+                <button type="button" data-view="government" data-government-entry aria-controls="government-views" aria-pressed="false">三种官署</button>
+                <button type="button" data-view="moreBuildings" aria-pressed="false">礼仪堂与通用轮廓</button>
+                <button type="button" data-view="variations" aria-pressed="false">同规格变化</button>
+                <button type="button" data-view="block" aria-pressed="false">24 栋成组试色</button>
+                <button type="button" data-view="plinths" aria-pressed="false">五档台基</button>
+                <button type="button" data-view="palacePlinths" aria-pressed="false">殿台多踏道</button>
+                <button type="button" data-view="roofs" aria-pressed="false">六种屋盖</button>
+                <button type="button" data-view="layeredRoofs" aria-pressed="false">单檐／重檐</button>
+                <button type="button" data-view="palaceWalls" aria-pressed="false">殿堂墙身</button>
+                <button type="button" data-view="cityWall" aria-pressed="false">外郭城墙试件</button>
+                <button type="button" data-view="longCityWall" data-wall-entry aria-pressed="false">普通城墙长段</button>
+                <button type="button" data-view="gates" data-gate-entry aria-controls="gate-views" aria-pressed="false">门类总览</button>
+            </fieldset>
+            <fieldset id="block-palette" aria-label="成组试色" hidden>
+                <button type="button" data-palette="grouped" aria-pressed="true" disabled>按院落变化</button>
+                <button type="button" data-palette="uniform" aria-pressed="false" disabled>统一土墙灰瓦</button>
+            </fieldset>
+            <fieldset id="block-detail" aria-label="模型对照" hidden>
+                <button type="button" data-detail="city" aria-pressed="true">全城轻量版</button>
+                <button type="button" data-detail="study" aria-pressed="false">上一版</button>
+            </fieldset>
+            <div class="stage">
+                <canvas aria-label="可旋转观察的建筑三维样板"></canvas>
+                <p role="status" hidden>此浏览器无法显示 WebGL 三维模型。</p>
+            </div>
+            <fieldset class="building-legend" id="government-views" aria-label="官署样板机位" hidden>
+                <button type="button" data-view="government" aria-pressed="false">同尺度对照</button>
+                <button type="button" data-view="governmentStreet" aria-pressed="false">县廨与民房</button>
+                <button type="button" data-view="governmentGate" aria-pressed="false">县门平视</button>
+                <button type="button" data-view="governmentPrefecture" aria-pressed="false">府廨看分院</button>
+                <button type="button" data-view="governmentCentral" aria-pressed="false">中央署院看排布</button>
+            </fieldset>
+            <fieldset class="building-legend" id="long-wall-views" aria-label="普通城墙机位" hidden>
+                <button type="button" data-view="longCityWall" aria-pressed="false">城外斜看</button>
+                <button type="button" data-view="longCityWallEye" aria-pressed="false">沿墙平视</button>
+                <button type="button" data-view="longCityWallInner" aria-pressed="false">城内看坡道</button>
+            </fieldset>
+            <fieldset class="building-legend" id="gate-views" aria-label="门类对照" hidden>
+                <button type="button" data-view="gates" aria-pressed="false">全部 13 款</button>
+                <button type="button" data-view="cityGates" aria-pressed="false">城门近看</button>
+                <button type="button" data-view="enclosureGates" aria-pressed="false">坊门／院门近看</button>
+                <button type="button" data-view="estateGates" aria-pressed="false">高规格宅门近看</button>
+            </fieldset>
+            <fieldset class="building-legend" id="building-legend" aria-label="整栋样板近看" hidden>
+                <button type="button" data-building="" aria-pressed="true">同尺度对照</button>
+                <button type="button" data-building="lowHouse" aria-pressed="false">低檐小屋</button>
+                <button type="button" data-building="dwelling" aria-pressed="false">普通民居</button>
+                <button type="button" data-building="mainHouse" aria-pressed="false">宽裕宅院正屋</button>
+                <button type="button" data-building="officialHouse" aria-pressed="false">官宅正堂</button>
+                <button type="button" data-building="nobleHouse" aria-pressed="false">贵族宅第正堂</button>
+                <button type="button" data-building="courtLoft" aria-pressed="false">两层院楼</button>
+                <button type="button" data-building="hall" aria-pressed="false">礼仪堂</button>
+                <button type="button" data-building="palaceHall" aria-pressed="false">宫殿配殿</button>
+                <button type="button" data-building="palaceMain" aria-pressed="false">宫殿主殿</button>
+                <button type="button" data-building="gallery" aria-pressed="false">横长廊屋</button>
+                <button type="button" data-building="pavilion" aria-pressed="false">攒尖小阁</button>
+                <button type="button" data-building="towerHall" aria-pressed="false">歇山高阁</button>
+            </fieldset>
+            <fieldset class="building-legend" id="variation-controls" aria-label="同规格民房对照" hidden>
+                <button type="button" data-variation="uniform" aria-pressed="false">完全一致</button>
+                <button type="button" data-variation="varied" aria-pressed="true">轻微变化</button>
+            </fieldset>
+            <ol class="plinth-legend plinth-legend-all" id="plinth-legend" hidden>
+                <li><strong>一档 · 低台</strong> <span>普通民房 · 0.36 米</span></li>
+                <li><strong>二档 · 包边台</strong> <span>普通正堂 · 0.72 米</span></li>
+                <li><strong>三档 · 单踏道</strong> <span>重要正堂 · 1.08 米</span></li>
+                <li><strong>四档 · 双踏道</strong> <span>高规格殿堂 · 1.32 米</span></li>
+                <li><strong>五档 · 三踏道</strong> <span>宫殿主殿 · 1.56 米</span></li>
+            </ol>
+            <ol class="plinth-legend" id="palace-plinth-legend" hidden>
+                <li><strong>单踏道</strong> <span>中间一道宽阶 · 高 1.08 米</span></li>
+                <li><strong>双踏道</strong> <span>前沿左右各一道 · 高 1.32 米</span></li>
+                <li><strong>三踏道</strong> <span>中央宽，两侧窄 · 高 1.56 米</span></li>
+            </ol>
+            <footer>
+                <p id="study-caption" aria-live="polite">八种整栋样板 · 同尺度并排对照。</p>
+                <p>拖动旋转 · 滚轮缩放。配色为展示色，24 栋排布仅用来试色，不是平康坊复原。</p>
+            </footer>
+            </section>
+            <section id="roads-section" aria-label="道路工厂" hidden>
+                <fieldset aria-label="道路对照操作">
+                    <button type="button" id="road-reset">重置视角</button>
+                </fieldset>
+                <div class="stage">
+                    <canvas aria-label="可旋转观察的八个道路三维样板"></canvas>
+                    <p role="status" hidden>无法显示道路三维样板。</p>
+                </div>
+                <footer>
+                    <p><strong>后排（左至右）：</strong>朱雀大街 · 坊间大街。</p>
+                    <p><strong>前排（左至右）：</strong>坊内主街 · 坊内巷道 · 西市街 · 东市街 · 普通院落 · 西朝堂南青灰砖步道。</p>
+                    <p>各排内同尺度，后排缩得更多。路面宽度：朱雀大街五桥段推算约 127 米（不含路沟），布政坊主街路土约 11 米，西市约 16 米，东市近 30 米。其余尺度、沟的断面及布局为展示假设。</p>
+                    <p>西市北大街样段取偏黄褐土色，东市东顺墙街样段取偏灰土色，均非全市定色。普通院落由院门至踏步不另铺路；大明宫西朝堂南侧约 1.1 米宽的青灰方砖步道单独示范，砖缝、砖块尺寸及展示长度不作实测复原。</p>
+                    <p>拖动旋转 · 滚轮或双指缩放。</p>
+                </footer>
+            </section>
+            <section id="landscape-section" aria-label="山水环境" hidden>
+                <nav class="landscape-nav" aria-label="山水环境样板">
+                    <button type="button" id="garden-section-button" aria-controls="garden-section" aria-pressed="true">成品园林</button>
+                    <button type="button" id="vegetation-section-button" aria-controls="vegetation-section" aria-pressed="false">树木花草</button>
+                    <button type="button" id="water-section-button" aria-controls="water-section" aria-pressed="false">湖池水体</button>
+                    <button type="button" id="canals-section-button" aria-controls="canals-section" aria-pressed="false">成品街渠</button>
+                </nav>
+            <section id="vegetation-section" class="vegetation-preview" aria-label="树木花草" hidden>
+                <div class="plant-workspace">
+                    <div class="plant-preview">
+                        <nav aria-label="植被预览模式">
+                            <button type="button" data-mode="catalog" aria-pressed="true">同尺度图鉴</button>
+                            <button type="button" data-mode="grove" aria-pressed="false">成组试摆</button>
+                            <button type="button" id="reset-view">重置视角</button>
+                        </nav>
+                        <fieldset class="plant-filters" aria-label="筛选植被形态">
+                            <button type="button" data-plant-filter="" aria-pressed="true">全部形态</button>
+                            <button type="button" data-plant-filter="乔木" aria-pressed="false">乔木</button>
+                            <button type="button" data-plant-filter="花树" aria-pressed="false">花树</button>
+                            <button type="button" data-plant-filter="灌木" aria-pressed="false">灌木</button>
+                        </fieldset>
+                        <div class="plant-stage">
+                            <canvas aria-label="可旋转观察的植被三维样板"></canvas>
+                            <div class="markers" aria-hidden="true"></div>
+                            <p id="webgl-error" role="status" hidden>此浏览器无法显示 WebGL 三维模型。</p>
+                        </div>
+                        <div class="plant-caption" aria-live="polite">
+                            <strong id="caption-title"></strong>
+                            <p id="caption-text"></p>
+                            <p id="caption-stats"></p>
+                        </div>
+                    </div>
+                    <aside aria-label="植被样板目录">
+                        <h2 id="plant-heading">植被目录</h2>
+                        <p>点选任一种近看；每种有三款。</p>
+                        <div id="plant-list"></div>
+                        <fieldset id="variants" hidden>
+                            <legend>同种变体</legend>
+                            <div id="variant-list">
+                                <button type="button" data-variant="0" aria-pressed="true">甲</button>
+                                <button type="button" data-variant="1" aria-pressed="false">乙</button>
+                                <button type="button" data-variant="2" aria-pressed="false">丙</button>
+                            </div>
+                        </fieldset>
+                    </aside>
+                </div>
+                <footer>拖动旋转 · 滚轮或双指缩放。尺寸、树形和配色仅为展示假设，不代表唐长安树种或栽植位置。</footer>
+            </section>
+            <section id="water-section" aria-label="湖池水体" hidden>
+                <fieldset aria-label="水体样板" id="water-options">
+                    <button type="button" data-water="" aria-pressed="true">同尺度对照</button>
+                </fieldset>
+                <fieldset aria-label="水体观察角度">
+                    <button type="button" data-water-angle="oblique" aria-pressed="true">斜俯视</button>
+                    <button type="button" data-water-angle="plan" aria-pressed="false">看岸线</button>
+                </fieldset>
+                <div class="stage">
+                    <canvas aria-label="可旋转观察的湖池三维样板"></canvas>
+                    <p role="status" hidden>无法显示水体三维样板。</p>
+                </div>
+                <footer>
+                    <p id="water-caption" aria-live="polite"></p>
+                    <p>拖动旋转 · 滚轮或双指缩放。尺寸与色彩仅用于比较，不代表唐长安湖池实测。</p>
+                </footer>
+            </section>
+            <section id="canals-section" aria-label="成品街渠" hidden>
+                <fieldset aria-label="成品街渠样板" id="street-canal-options">
+                    <button type="button" data-street-canal="" aria-pressed="true">同尺度对照</button>
+                </fieldset>
+                <fieldset aria-label="街渠观察角度">
+                    <button type="button" data-street-canal-angle="oblique" aria-pressed="true">斜俯视</button>
+                    <button type="button" data-street-canal-angle="plan" aria-pressed="false">看走向</button>
+                    <button type="button" data-street-canal-angle="bank" aria-pressed="false">低看渠岸</button>
+                </fieldset>
+                <div class="stage">
+                    <canvas aria-label="可旋转观察的成品街渠三维样板"></canvas>
+                    <p role="status" hidden>无法显示街渠三维样板。</p>
+                </div>
+                <footer>
+                    <p id="street-canal-caption" aria-live="polite"></p>
+                    <p>拖动旋转 · 滚轮或双指缩放。渠形、尺寸与配景是展示假设，不代表唐长安街渠实测。</p>
+                </footer>
+            </section>
+            <section id="garden-section" aria-label="成品园林" hidden>
+                <fieldset aria-label="成品园林样板" id="garden-options">
+                    <button type="button" data-garden="" aria-pressed="true">同尺度对照</button>
+                </fieldset>
+                <fieldset aria-label="园林观察角度">
+                    <button type="button" data-garden-angle="oblique" aria-pressed="true">斜俯视</button>
+                    <button type="button" data-garden-angle="plan" aria-pressed="false">看园林平面</button>
+                </fieldset>
+                <div class="stage">
+                    <canvas aria-label="可旋转观察的成品园林三维样板"></canvas>
+                    <p role="status" hidden>无法显示园林三维样板。</p>
+                </div>
+                <footer>
+                    <p id="garden-caption" aria-live="polite"></p>
+                    <p>拖动旋转 · 滚轮或双指缩放。假山、湖池、树木和游径组成整组样板，不代表已考证的唐长安园林。</p>
+                </footer>
+            </section>
+            </section>
+        </main>
+        <script type="module" src="/src/studies/house/main.ts"></script>
+    </body>
+</html>
