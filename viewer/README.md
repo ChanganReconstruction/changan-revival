@@ -263,6 +263,8 @@ AERIAL_DIST=1 LABELS=1 VIEWS=northwest,northeast,taiji,imperial,hanyuanDetail,xi
 
 ## 操作与样板入口
 
+在代码里复用建筑、道路或山水模型时，见[模型工厂索引](模型工厂索引.md)，可按对象查源码、调用方式和预览入口。
+
 **外部场景配置**：[`config/scenes.json`](config/scenes.json) 是唯一纳入 Git 的场景清单。
 每条记录填写实际的 `sceneUrl` 与可选的 `videoUrl`，不要求资源改名或搬迁。
 完整 HTTP(S) 地址直接使用；相对地址按 `ASSET_BASE_URL` 解析。
@@ -331,9 +333,57 @@ pnpm prepare:scene
 
 从空场景设计唐代建筑群的疏密、量感与瓦色分布，见[唐代建筑群视觉建模指南](唐代建筑群视觉建模指南.md)；
 大明宫与太极宫的实际试验见[宫殿群构建复盘](宫殿群构建复盘.md)。
+当前样板阶段的目标、建模与摆放分工、视觉标准和验收方式，见[建筑样板工作说明](建筑样板工作说明.md)。
+
+**山水环境**：在[三维样板页](./house-study.html)点击「山水环境」，默认打开[成品园林](./house-study.html?view=landscape)。同尺度比较 5 款不同布局的完整园林，或点开单园俯视看游线。[成品工厂](src/world/garden-factory.ts)一次返回包含地块、假山、湖池、植栽和游径的整组模型；不替换主城现有场景。
+
+**树木花草**：在「山水环境」内切换至[树木花草](./house-study.html?view=vegetation)。同尺度比较[树木工厂](src/world/vegetation/plant-factory.ts)生成的 16 种乔木、花树和灌丛，可按类别筛选，点选任一种近看三款变体，也可查看全部形态沿曲径成组的效果。样板不更换主城或平康坊植被。
+
+**湖池水体**：在「山水环境」内切换至[湖池水体](./house-study.html?view=water)。可同尺度比较 10 种湖池，包括八角石池、长条镜池、月牙湾、浅滩湿地和双岛湖，也可单独斜看或正俯视看岸线。[水体工厂](src/world/water-body-factory.ts)可独立指定岸地占地宽、深及水面落差；样板不替换主城现有水体。
+
+**成品街渠**：在「山水环境」内打开[成品街渠](./house-study.html?view=canals)，可对照窄巷浅沟、坊边土渠、宽街石渠、街角转渠与路口盖渠。[街渠工厂](src/world/street-canal-factory.ts)整段生成路面、渠岸、连续水面和过渠设施，支持调整渠线长度、道路宽度、过渠点和植栽密度。`buildStreetCanal()` 返回 `{ group, plan }`；平地模型以 `y=0` 为地面，可按 `plan.footprint` 给宿主地面留洞，直段沿 `+Z`，弯段转向 `−X`。这些是展示样板，未替换主城街道。
 
 **太极宫默认预览**：普通预览采用小院分组、青灰瓦、压低加宽的重檐和主殿暖棕红强调色。
 用 `?view=taiji` 看远景，或用 `?view=taijiNear` 看前庭近鸟瞰，不必加实验参数。
+
+**三开间民房视觉样板**：启动 viewer 后打开 [`/house-study.html`](./house-study.html)。「全城轻量版」是 [`buildHouseStudy()`](src/studies/house/model.ts) 的默认样式：保留真实出檐和低对比瓦筋贴图，墙身只用整面色块，不画门窗或柱；台基简化为一整块加一级踏步，每栋共 182 个三角形。「上一版」保留门窗、独立实体柱和檐下椽头，单栋还保留实体瓦筋。「24 栋斜俯视」「24 栋街巷」可在同一机位和灯光下对照。24 栋排布是测试场景，未替换主城建筑。
+
+**住宅与宅第**：[六种住宅单体同尺度并排](./house-study.html?view=buildings)，可分别近看低檐小屋、普通民居、宽裕宅院正屋、官宅正堂、贵族宅第正堂和两层院楼。正屋的小披檐、官宅的中段前廊和贵族正堂的通面深廊是不同形制；贵族正堂仍为单层、单檐，不用宫殿配色。两层院楼是另一种形制，不代表更高等级。[三套院落](./house-study.html?view=houseCourts)同尺度对照一进普通小院、两进宽裕宅院和三进贵族宅第；宅院的正堂、厢房、连廊、侧亭和后楼随院落一起看。[巷口平视](./house-study.html?view=houseLane)看这三套住宅从街边门屋到后排高檐的层次。盛唐[莫高窟第 172 窟](https://www.e-dunhuang.com/cave/10.0001/0001.0001.0172)可作单檐两层楼阁的形制参考；住宅规格、院落布局和楼层分配都是展示假设，不是唐代官阶定制，未替换主城建筑。
+
+**宫殿独立对照**：[宫殿样板](./house-study.html?view=palaceBuildings)保留宫殿配殿与主殿，不再与民房同列。[整屋装配](src/world/architecture/prototypes/building-family.ts)仍复用墙、屋盖、台基工厂。`planBuilding()` 和 `buildBuilding()` 接收明确的种类，可用米制尺寸覆盖墙身宽、深、高、台高和屋面起坡；改尺寸不换形制。主殿重檐是所选形制，不代表更多装饰或更高细节档。以上均为视觉样板，未替换全城对象。
+
+**补充轮廓与同规格变化**：[礼仪堂、横长廊屋、攒尖小阁、歇山高阁](./house-study.html?view=moreBuildings)独立展示。[同规格变化](./house-study.html?view=variations)固定机位对比五栋普通民房。调用时可传稳定 `objectId`（规划第三参、装配第四参），从三档屋面起坡（−5%、0、+5%）和五档墙色线性明度（0.92–1.08 倍）中选取；不动占地、踏道、墙身或朝向。同档复用几何和材质；未传编号则不扰动。
+
+**五种开敞建筑**：[横向并排](./house-study.html?view=openBuildings)对比窄直廊、宽直廊、四柱方亭、六柱长亭和三开间敞厅。[开敞装配](src/world/architecture/prototypes/open-buildings.ts)复用屋盖与台基；柱跨之间无遮挡，木柱在单栋内实例化。可独立指定柱心面宽、进深、柱下净高和屋盖起坡；规格不随尺寸自动切换，现阶段不含转角或檐下装饰。均为视觉样板，未放入主城。
+
+**九种商业与娱乐建筑**：[基本五种](./house-study.html?view=commerce)对比窄面小铺、通面连铺、前铺后院、开敞市棚及带二层挑廊的宴饮乐坊；[特色四种](./house-study.html?view=commerceSpecial)是青旗酒铺、彩缬铺、煎茶铺和庭院听乐堂。[商业短街](./house-study.html?view=commerceStreet)保留一栋灰瓦土墙民房作对照；[侧立面](./house-study.html?view=commerceSides)看墙身与檐口，[听乐堂近看](./house-study.html?view=commerceCourt)看进院通道和后敞厅。[商业装配](src/world/architecture/prototypes/commerce.ts)复用屋盖，墙身四面同色，瓦面和瓦口保留陶灰，檐底保留素木褐。酒旗、染布、帘子用同一套轻量网格，每栋有织物的样板只增加一批布面。均未放入主城。
+
+**线索与边界**：白居易[《杭州春望》](https://zh.wikisource.org/wiki/杭州春望)的「青旗沽酒趁梨花」是中唐杭州的酒旗线索，不能直接当作天宝长安街景；[《封氏闻见记·饮茶》](https://zh.wikisource.org/wiki/封氏聞見記/卷六#飲茶)记「城市多开店铺，煎茶卖之」；晚唐长安[《北里志·王团儿》](https://zh.wikisource.org/wiki/北里志#王團兒)和[《海论三曲中事》](https://zh.wikisource.org/wiki/北里志#海論三曲中事)分别有「宣阳彩缬铺」「小堂垂帘」的线索。染布挂法、色值、茶席、挑廊及听乐堂院落都是展示假设，不是天宝平康坊史实或唐代定式。
+
+**商业用色依据**：[西市考古](../reconstructions/changan-tianbao/handbook/sources.md#s13)支持临街铺肆与砖瓦的存在，但不能据此复原店铺侧墙及檐口原色；[布政坊瓦件与南禅寺类比](../reconstructions/changan-tianbao/handbook/detail.md#roof)支持使用陶瓦表现，现存佛殿不等于长安商铺。[夯土、局部白灰和单色木作](../reconstructions/changan-tianbao/handbook/decoration.md)是材料参考，盛唐[敦煌 217、172 窟图像](../reconstructions/changan-tianbao/handbook/sources.md#s05)只能类比素壁与有色木构的对照，不能据此把青绿釉瓦或成套彩画配给市肆。墙面抹灰的位置、色值和各类屋面的冷暖差别均为展示假设。
+
+**台基工厂**：[`plinth-factory.ts`](src/world/architecture/components/plinth-factory.ts) 把台基和踏步当作一个构件。外部明确传 `type` 与台身 `width`、`depth`、`height`（米）；尺寸只缩放形体，不替调用方换类型或改踏步数。`planPlinth()` 返回踏道宽度、向入口侧的外伸和总占地；`getPlinthGeometry()` 返回同类型、同尺寸、同细节的共享几何。台身水平居中，底面落在 `y=0`，踏道朝 `+Z`。暖灰色的明度变化仍由稳定对象编号决定。打开 [`/house-study.html?view=plinths`](./house-study.html?view=plinths) 可并排比较五个预设。图中的一至五档是按建筑用途逐级选样的展示建议，不是官品对照表；尚未接入主城的选型逻辑。
+
+| 展示档 | 参照与表现 |
+| --- | --- |
+| 低台 `low` | 素面台身、中央窄踏道、一级外踏步。普通宅屋的完整台基和踏步级数缺乏直接证据。 |
+| 包边台 `faced` | 台口压边、中央较宽踏道、三级外踏步；西明寺夯土台基及包砖只作参照。 |
+| 殿台 `terrace` | 台口和台脚两层、中央宽踏道、五级外踏步；用来表现殿台的体量，不替代含元殿等遗址的专用阶道或坡道。 |
+| 双踏道殿台 `terrace-paired` | 同一座殿台的前沿左右各设一道等宽五级踏道，中央留空。 |
+| 三踏道殿台 `terrace-triple` | 同一座殿台前沿设三道互不相连的五级踏道；中道宽，两侧窄。 |
+
+外踏步级数不包含最高处的台面。[殿台多踏道对照](./house-study.html?view=palacePlinths)保留 18 米宽的单踏道台身作参照，双、三踏道均用 24 米宽台身查看踏道净距，进深均为 10 米。踏道数量不代表等级，也不限制台高。各踏道共用台身，`planPlinth()` 返回每道的横向中心与宽度。这些布局是展示预设，不是唐代规制。见[台基与地面依据](../reconstructions/changan-tianbao/handbook/detail.md#platform)和[现存唐构实例](../reconstructions/changan-tianbao/handbook/tang-buildings.md)。
+
+**平康坊千户试点（独立页）**：启动 viewer 后打开 [`/pingkang.html`](./pingkang.html)，可切换用地与户数、色块鸟瞰、南门以东；清册按片区汇总，平面可检索 `H0001`（住户）或 `Y001`（院落），并检查从户门到共用院门、支巷的路径。用地、院落和三维民居共用 `src/pingkang-pilot/plan.ts` 的同一份米制布局。1,000 户为试点容量，不是平康坊历史户籍；尺寸、门街和寺宅方位沿用[平康坊试绘资料](../reconstructions/changan-tianbao/pingkang/README.md)，分户和建筑色块均为展示假设。该页随 viewer 构建和打包，不替换全城的街巷样板。
+
+**平康坊街巷样板（天宝九载参照）**：用 `?view=pingkang&hour=golden` 看全坊，`view=pingkangGate`
+看南门，`view=pingkangLane` 看入坊东转后的民居街。民居街可用同一机位和时辰，
+切换 `pingkangLook=grouped`（默认，留一条连接十字街的支巷）和 `pingkangLook=linear`（沿街连续排布）。
+两版使用相同的住宅院落清单和尺寸。小宅、带厢房的大院与树院错落成组，街巷和院心保持净空；
+只借太极宫样板的疏密组织，不沿用宫殿样式或配色。约 1000 户仅为讨论密度的参考，不对应模型的院数或栋数。
+沿用 viewer 的压缩坊框，不是米制复原；菩提寺在南门东、李林甫宅在寺东、万安观在西南隅，
+见[平康坊资料汇编](../reconstructions/changan-tianbao/pingkang/README.md#a3-对象间关系)。
+墙门、街线、院界及具体形制均为展示假设，不纳入晚唐北里三曲。
 
 **太极宫殿群光色对照**：`?view=taiji&hour=golden&q=medium&taijiLook=base` 为基准，将 `base` 换成 `study`
 看暖侧光、冷补光与殿顶、台基、院坪的色调试验。两版共用布局、几何和贴图；实验日照只在
@@ -359,6 +409,18 @@ pnpm prepare:scene
 沿用原配色、原前庭和原台基，抬高上层屋顶，拉开两层屋面与中间墙身的体量。重檐是体量对照，不是太极殿的复原结论。
 加 `&taijiBlocks=accent` 可单独试主殿略鲜的暖棕红立面（墙身与柱子），不改瓦色、院地、树冠或日照；
 这一项可与 `taijiEaves=double` 叠加，其他 `taijiBlocks` 选项不与重檐叠加。
+
+**含元殿瓦面试验（不改变默认材质）**：在同一机位、时辰和画质下，可用 `?view=palace` 看原版，
+加 `&hanyuanRoof=pbr` 看程序底色与 PBR 瓦面，加 `&hanyuanRoof=generated` 只把 PBR 的底色素材换成生图陶土。
+两种 PBR 共用程序生成的法线和粗糙度，不改变几何、檐口瓦当或其他建筑。瓦色与瓦形均属展示试验，并非考古证据。
+可从一张正视、无阴影的陶土图准备本地贴图：
+
+```sh
+node viewer/scripts/prepare-hanyuan-ceramic.mjs build/hanyuan-ceramic-source.png
+```
+
+脚本写入本地 `viewer/public/hanyuan-ceramic.webp`（不进 Git，也不随标准发布包复制）。
+要在发布站试验，另把它放到 Viewer 的公开根路径。图缺失时 `generated` 回退到程序 PBR。
 
 ```text
 ?view=city&q=medium

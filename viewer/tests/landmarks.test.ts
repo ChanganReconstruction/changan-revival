@@ -5,7 +5,7 @@ import { createPalaces } from '../src/world/palaces.ts';
 import type { LandmarkKit } from '../src/world/landmark-kit.ts';
 import { createLakeGeometry, createShoreGeometry, createIslandGeometry,
   TAIYE_OUTLINE, LONGCHI_OUTLINE, sampleOutline } from '../src/world/waterscape.ts';
-import { hanyuanPrototype, hanyuanWing, HANYUAN_LAYOUT } from '../src/world/royal-architecture.ts';
+import { hanyuanPrototype, hanyuanWing, HANYUAN_JOINERY_BAY, HANYUAN_LAYOUT } from '../src/world/royal-architecture.ts';
 import { HANYUAN_APPROACH } from '../src/world/palace-approach.ts';
 import { columnHead, palaceBay } from '../src/world/palace-modules.ts';
 import { terrainHeight, ribbonGeometry } from '../src/world/terrain.ts';
@@ -14,6 +14,7 @@ import { DANFENG_LAYOUT } from '../src/world/danfeng-gate.ts';
 
 function recordPalaces() {
   const blocks: Parameters<LandmarkKit['block']>[] = [];
+  const halls: Parameters<LandmarkKit['batches']['hall']>[] = [];
   const geometry: Array<{ shape: BufferGeometry; material: string; x: number;
     y: number; z: number }> = [];
   const ponds: Parameters<LandmarkKit['pond']>[] = [];
@@ -22,7 +23,7 @@ function recordPalaces() {
   // 记录组合指令，不依赖 WebGL；曲岸几何也必须进入断言，不能跳过验证。
   const kit = {
     prototypes: { gable: [], hip: [], hipgable: [], pavilion: [], tower: [] },
-    batches: { hall: () => undefined,
+    batches: { hall: (...args: Parameters<LandmarkKit['batches']['hall']>) => { halls.push(args); },
       add: (shape: BufferGeometry, material: string, x: number, y: number, z: number) =>
         geometry.push({ shape, material, x, y, z }) },
     block: (...args: Parameters<LandmarkKit['block']>) => { blocks.push(args); },
@@ -31,7 +32,7 @@ function recordPalaces() {
     perimeter: (...args: Parameters<LandmarkKit['perimeter']>) => perimeters.push(args),
   } as unknown as LandmarkKit;
   createPalaces(kit);
-  return { blocks, ponds, geometry, perimeters, trees };
+  return { blocks, halls, ponds, geometry, perimeters, trees };
 }
 
 test('太液池后苑与龙池园路分处不同标高，路径与池岸树干不落入两池', () => {
@@ -169,10 +170,10 @@ test('含元主体十一间进深四间，与周匝十三间副阶分别构造',
   assert.equal(HANYUAN_LAYOUT.outerX.length - 1, 13);
   assert.equal(HANYUAN_LAYOUT.outerZ.length - 1, 6);
   const parts = hanyuanPrototype();
-  for (const key of ['dark', 'wall', 'vermilion']) {
+  for (const key of ['dark', 'wall', 'hanyuanPaint']) {
     assert.ok(parts.some((part) => part.material === key && !part.detail));
   }
-  const roofs = parts.filter((part) => part.material === 'roof' && !part.tint);
+  const roofs = parts.filter((part) => part.material === 'hanyuanRoof');
   assert.equal(roofs.length, 2, '下檐是环形挑檐，不是第二座完整屋顶');
   for (const part of roofs) {
     const normals = part.geometry.getAttribute('normal');
@@ -180,7 +181,7 @@ test('含元主体十一间进深四间，与周匝十三间副阶分别构造',
   }
   const count = (detail: boolean) => parts.filter((p) => !!p.detail === detail)
     .reduce((sum, { geometry }) => sum + (geometry.index?.count ?? geometry.getAttribute('position').count) / 3, 0);
-  assert.ok(count(false) < 4000, '远景仍使用精简轮廓');
+  assert.ok(count(false) < 4200, '远景仍使用精简轮廓，含常驻的台阶与台面');
   assert.ok(count(true) > 0 && count(true) < 33000, '椽端、瓦当和铺作仅近处显示，且有独立面数预算');
 });
 
@@ -220,9 +221,46 @@ test('格扇有真实进深，正殿与两翼复用同一开间几何', () => {
   assert.equal(new Raycaster(new Vector3(.09, .5, 2), new Vector3(0, 0, -1)).intersectObjects(rail).length, 0);
   const { geometry } = recordPalaces();
   const frames = geometry.filter(({ shape }) => shape === lattice[0].geometry);
-  assert.equal(frames.filter(({ z }) => Math.abs(z - (-846.9 + DAMING_SHIFT_Z)) < .001).length, 8);
+  assert.equal(frames.filter(({ z }) => Math.abs(z - (-846.9 + DAMING_SHIFT_Z)) < .001).length, 7);
+  const sampleFrames = geometry.filter(({ shape }) => shape === palaceBay('joinery')[0].geometry);
+  assert.equal(sampleFrames.length, 1);
+  assert.equal(sampleFrames[0].x, 520 + (HANYUAN_JOINERY_BAY - 5) * 7);
+  assert.equal(sampleFrames[0].material, 'hanyuanPaint');
+  assert.equal(hanyuanPrototype().filter(({ material }) => material === 'hanyuanWornPaint').length, 1);
+  assert.equal(frames.filter(({ material }) => material === 'hanyuanPaint').length, 9,
+    '只替换主殿格扇木作，翼阁保留原材质');
   assert.ok(frames.some(({ x }) => x < 420) && frames.some(({ x }) => x > 620));
   assert.ok(geometry.some(({ shape }) => shape === palaceBay('balustrade')[0].geometry));
+});
+
+test('含元殿前石板依实际尺度错缝铺贴，不把一个图案拉满台面', () => {
+  const slabs = recordPalaces().geometry.filter(({ material }) => material === 'hanyuanSlabs');
+  assert.equal(slabs.length, 1);
+  const uv = slabs[0].shape.getAttribute('uv');
+  const range = (get: (i: number) => number) => {
+    const values = Array.from({ length: uv.count }, (_, i) => get(i));
+    return Math.max(...values) - Math.min(...values);
+  };
+  assert.ok(Math.abs(range((i) => uv.getX(i)) - 126 / 6.4) < .001);
+  assert.ok(Math.abs(range((i) => uv.getY(i)) - 72 / 7.2) < .001);
+});
+
+test('含元殿副阶石作样板只替换东侧三道踏步与两跨台沿', () => {
+  const material = 'hanyuanDressedStone';
+  const parts = hanyuanPrototype().filter((part) => part.material === material);
+  assert.equal(parts.length, 1);
+  assert.equal(recordPalaces().halls.flatMap(([hall]) => hall)
+    .filter((part) => part.material === material).length, 1);
+  const sample = new Mesh(parts[0].geometry);
+  const height = (x: number, z: number) =>
+    new Raycaster(new Vector3(x, 1, z), new Vector3(0, -1, 0)).intersectObject(sample)[0]?.point.y;
+  assert.equal(height(-4.2, 4.6), undefined);
+  assert.equal(height(5.7, 4.02), undefined);
+  for (const [z, expected] of [[4.6, .12], [4.38, .24], [4.16, .36], [4.02, .36]]) {
+    assert.ok(Math.abs(height(4.2, z)! - expected) < .001, `z=${z} 保留原标高`);
+  }
+  assert.ok(Math.abs(height(4.2, 4.716)! - .116) < .001, '前缘倒角改变实际踏步截面');
+  assert.equal(height(3.72, 4.02), undefined, '压边石之间保留真实接缝');
 });
 
 test('含元保留两侧盘道，不再混用早期正南三条直阶', () => {

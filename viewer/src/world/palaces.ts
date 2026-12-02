@@ -86,7 +86,8 @@ function createDamingPalace(kit: LandmarkKit): void {
   // 南墙为五门道整体让位，北墙仍只保留原30宽通口，不能一起扩大。
   createDamingOuterWalls(damingKit, 520, -962, 380, 436, 108, 30);
   createHanyuanTerraces(damingKit);
-  block('paving', 520, 16.1, -860, 126, 0.2, 72);
+  block('stone', 520, 16.1, -860, 126, 0.2, 72);
+  damingPaving(damingKit, 'hanyuanSlabs', 520, -860, 126, 72, 16.207);
   // 专属原型按统一尺度使用，不再只放大平面、把殿身压扁。
   batches.hall(damingFinish(hanyuanPrototype(), true), 520, -860, 90, 55, 5, 0, 16);
 

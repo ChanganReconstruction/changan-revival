@@ -145,6 +145,7 @@ export const HANYUAN_LAYOUT = {
   floor: 0.45, coreColumnTop: 2.25, outerColumnTop: 1.7,
   lowerEave: 1.95, upperEave: 2.65,
 } as const;
+export const HANYUAN_JOINERY_BAY = 8;
 
 function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const normalized = parts.map((part) => part.index ? part.toNonIndexed() : part);
@@ -160,14 +161,88 @@ function boxes(items: Box[]): THREE.BufferGeometry {
     new THREE.BoxGeometry(w, h, d).translate(x, y, z)));
 }
 
+// 仅替换南面两跨的表层，柱础、台面与三道踏步仍在原标高。分块是展示样板。
+function hanyuanPlatform() {
+  const left = 2.8, right = 5.6, back = 2.75, front = 4.15;
+  const slabBase = .306, top = .36;
+  const ordinary: Box[] = [
+    [0, .18, (back - front) / 2, 19.2, top, back + front],
+    [(left - 9.6) / 2, .18, (back + front) / 2, left + 9.6, top, front - back],
+    [(right + 9.6) / 2, .18, (back + front) / 2, 9.6 - right, top, front - back],
+    [(left + right) / 2, slabBase / 2, (back + front - .026) / 2,
+      right - left, slabBase, front - back - .026],
+    [0, .405, 0, 15.9, .09, 5.5],
+  ];
+  const pieces: THREE.BufferGeometry[] = [];
+  const stone = ([x, y, z, w, h, d]: Box, tint: string, bevel = 0) => {
+    let geometry: THREE.BufferGeometry;
+    if (bevel) {
+      // 沿石块宽度挤出截面，只削掉受光的上口前棱。
+      const profile = new THREE.Shape();
+      profile.moveTo(-d / 2, -h / 2);
+      profile.lineTo(d / 2, -h / 2);
+      profile.lineTo(d / 2, h / 2 - bevel);
+      profile.lineTo(d / 2 - bevel, h / 2);
+      profile.lineTo(-d / 2, h / 2);
+      profile.closePath();
+      geometry = new THREE.ExtrudeGeometry(profile, { depth: w, bevelEnabled: false })
+        .rotateY(-Math.PI / 2).translate(x + w / 2, y, z);
+    } else {
+      geometry = new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+    }
+    const pos = geometry.getAttribute('position'), normal = geometry.getAttribute('normal');
+    const uv = geometry.getAttribute('uv'), colors = new Float32Array(pos.count * 3);
+    const color = new THREE.Color(tint);
+    for (let i = 0; i < pos.count; i++) {
+      const acrossX = Math.abs(normal.getX(i)) < .7;
+      const isTop = Math.abs(normal.getY(i)) > .65;
+      uv.setXY(i, (acrossX ? pos.getX(i) : pos.getZ(i)) * 1.9,
+        (isTop ? pos.getZ(i) : pos.getY(i)) * 1.9);
+      color.toArray(colors, i * 3);
+    }
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    pieces.push(geometry);
+  };
+  const tones = ['#f1f0ec', '#f8f5ee', '#eeefed', '#f4f2ec'];
+  function run(edges: number[], low: number, high: number, z0: number, z1: number, bevel = 0) {
+    for (let i = 1; i < edges.length; i++) {
+      stone([(edges[i] + edges[i - 1]) / 2, (low + high) / 2, (z0 + z1) / 2,
+        edges[i] - edges[i - 1] - .007, high - low, z1 - z0], tones[(i + (bevel ? 1 : 0)) % tones.length], bevel);
+    }
+  }
+  run([left, 4.18, right], slabBase, top, back, 3.375);
+  run([left, 3.66, 4.72, right], slabBase, top, 3.382, 3.946);
+  run([left, 3.72, 4.69, right], slabBase, top, 3.953, front, .006);
+  run([left, 3.34, 4.19, 5.04, right], .008, slabBase - .007, front - .026, front - .004);
+  for (let step = 0; step < 3; step++) {
+    const y = .06 * (step + 1), z = 4.6 - step * .22;
+    ordinary.push([-4.2, y, z, 1.35, 2 * y, .24]);
+    // 最高一级与台面平接，不把两个同标高的顶面叠在一起。
+    const rear = Math.max(front, z - .12), nose = z + .12;
+    stone([4.2, y, (rear + nose) / 2, 1.35, 2 * y, nose - rear], tones[step], .008);
+  }
+  return [
+    { geometry: boxes(ordinary), material: 'stone' },
+    { geometry: merge(pieces), material: 'hanyuanDressedStone' },
+  ] satisfies PrototypePart[];
+}
+
 function posts(
-  points: readonly Point[], radius: number, floor: number = HANYUAN_LAYOUT.floor,
+  points: readonly Point[], radius: number, floor: number = HANYUAN_LAYOUT.floor, paint = false,
+  omit?: Point,
 ): THREE.BufferGeometry {
   // 同规格八棱梭柱只复制变换，汇为一件常驻柱网，不逐柱创建 Mesh。
   const prototype = new THREE.CylinderGeometry(radius * 0.88, radius, 1, 8);
-  const parts = points.map(([x, top, z]) => prototype.clone()
-    .scale(1, top - floor, 1)
-    .translate(x, (top + floor) / 2, z));
+  const parts = points.flatMap((point, i) => {
+    if (point === omit) return [];
+    const [x, top, z] = point;
+    const geometry = prototype.clone().scale(1, top - floor, 1).translate(x, (top + floor) / 2, z);
+    if (paint) {
+      const uv = geometry.getAttribute('uv');
+      for (let j = 0; j < uv.count; j++) uv.setXY(j, uv.getX(j) + i * .618, uv.getY(j) + i * .382);
+    }
+    return geometry;
+  });
   prototype.dispose();
   return merge(parts);
 }
@@ -323,6 +398,19 @@ export function hanyuanPrototype(): PrototypePart[] {
   for (const x of [-7.7, 7.7]) beams.push([x, 2.39, 0, 0.18, 0.28, 5.3]);
   for (const z of [-3.76, 3.76]) beams.push([0, 1.8, z, 18.5, 0.2, 0.18]);
   for (const x of [-9.1, 9.1]) beams.push([x, 1.8, 0, 0.18, 0.2, 7.7]);
+  const paintedBeams = beams.map(([x, y, z, w, h, d]) => {
+    const geometry = new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+    const uv = geometry.getAttribute('uv'), position = geometry.getAttribute('position');
+    const normal = geometry.getAttribute('normal');
+    for (let i = 0; i < uv.count; i++) {
+      const side = Math.abs(normal.getY(i)) < .5;
+      const along = w > d ? position.getX(i) : position.getZ(i);
+      const across = side ? (position.getY(i) - y) / h
+        : w > d ? (position.getZ(i) - z) / d : (position.getX(i) - x) / w;
+      uv.setXY(i, across, along / 1.8);
+    }
+    return geometry;
+  });
 
   // 北墙保留简面，正面和山面由 palace-modules 实体开间组装。
   const walls: Box[] = [
@@ -333,17 +421,6 @@ export function hanyuanPrototype(): PrototypePart[] {
   for (let bay = 0; bay < 11; bay++) {
     const x = -7 + bay * 1.4;
     openings.push([x, 1.35, -2.72, 0.8, 1.35, 0.035]);
-  }
-  const platforms: Box[] = [
-    [0, 0.18, 0, 19.2, 0.36, 8.3],
-    [0, 0.405, 0, 15.9, 0.09, 5.5],
-  ];
-  // 两处木阶上副阶，中央保持通透；细石栏与鸱尾是复原层，不冒充出土原貌。
-  for (const x of [-4.2, 4.2]) {
-    for (let step = 0; step < 3; step++) {
-      platforms.push([x, 0.06 * (step + 1), 4.6 - step * 0.22,
-        1.35, 0.12 * (step + 1), 0.24]);
-    }
   }
   const arms: THREE.BufferGeometry[] = [], blocks: THREE.BufferGeometry[] = [];
   for (const [x, top, z] of porchPosts) {
@@ -357,19 +434,26 @@ export function hanyuanPrototype(): PrototypePart[] {
   }
   const feet = porchPosts.flatMap(([x, , z]) => columnFoot(.145, .105)
     .map((g) => g.translate(x, .36, z)));
+  // 南面样板选靠东侧的副阶柱，和同一开间在斜视镜头中同时可见。
+  const sampleX = plan.coreX[HANYUAN_JOINERY_BAY + 1];
+  const samplePost = porchPosts.find(([x, , z]) => x === sampleX && z > 3);
+  if (!samplePost) throw new Error('含元殿木作样板缺少对应的副阶柱');
   const ridge: Box[] = [[0, 4.01, 0, 9.75, 0.11, 0.16], [0, 3.959, 0, 9.81, .055, .22]];
   // 只在局部脊饰用低饱和绿，主屋瓦仍沿用青灰共享材质。
   const upper = palaceHipRoof(8.8, 4.16, 1.31, 2.65);
   const roofUV = upper.getAttribute('uv');
   for (let i = 0; i < roofUV.count; i++) roofUV.setXY(i, roofUV.getX(i) * 2.8, roofUV.getY(i) * 2.35);
   return hanyuan = [
-    { geometry: boxes(platforms), material: 'stone' },
-    { geometry: merge([posts(mainPosts, 0.106), posts(porchPosts, 0.092, 0.41), boxes(beams)]),
-      material: 'vermilion', tint: '#dfbc9e' },
+    ...hanyuanPlatform(),
+    { geometry: merge([posts(mainPosts, 0.106, plan.floor, true),
+      posts(porchPosts, 0.092, 0.41, true, samplePost),
+      ...paintedBeams]),
+      material: 'hanyuanPaint', tint: '#eee0d4' },
+    { geometry: posts([samplePost], 0.092, 0.41), material: 'hanyuanWornPaint', tint: '#eee0d4' },
     { geometry: boxes(walls), material: 'wall' },
     { geometry: boxes(openings), material: 'dark' },
-    { geometry: lowerEave(), material: 'roof' },
-    { geometry: upper, material: 'roof' },
+    { geometry: lowerEave(), material: 'hanyuanRoof' },
+    { geometry: upper, material: 'hanyuanRoof' },
     { geometry: merge([boxes(ridge), ...hipRidges(8.8, 4.16, 1.31, 2.65, .88), ...ridgeEnds(4.52, 4.045, .65)]),
       material: 'roof', tint: '#95a996' },
     { geometry: merge(arms), material: 'damingTimber', tint: '#cea383', detail: true },

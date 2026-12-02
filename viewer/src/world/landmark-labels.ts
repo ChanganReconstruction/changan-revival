@@ -1,6 +1,7 @@
 import { CITY, DAMING_SHIFT_Z, PLACES, type Ward } from './layout.ts';
 import { districtFor } from './districts.ts';
 import { planWard } from './ward-composition.ts';
+import { PINGKANG_SITES, PINGKANG_WARD } from './pingkang-plan.ts';
 import { CAO_STORAGE } from './cao-storage.ts';
 import { HUAE_LAYOUT } from './huae-complex.ts';
 import { WESTERN_CHANNELS, WESTERN_CROSSINGS, WESTERN_BRIDGE_TOP } from './western-channels.ts';
@@ -99,7 +100,7 @@ const LANDMARKS = [
 const WARD_LANDMARKS: Record<string, string> = {
   'E1-2': '荐福寺（意象）', 'E1-3': '荐福寺浮图院', 'E1-5': '大兴善寺',
   'E2-1': '国子监讲堂（意象）', 'E3-1': '永兴坊府第（示意）',
-  'E3-2': '崇仁坊乐器作坊（示意）', 'E3-3': '平康坊北里（意象）', 'E3-5': '亲仁坊宅第（示意）',
+  'E3-2': '崇仁坊乐器作坊（示意）', 'E3-5': '亲仁坊宅第（示意）',
   'E4-9': '大慈恩寺', 'E5-6': '青龙寺（意象）', 'E5-7': '乐游原（意象）',
   'E6-8': '芙蓉园（意象）',
   'W1-3': '西明寺（意象）', 'W1-5': '玄都观（意象）',
@@ -115,6 +116,17 @@ export function makeSceneLabels(wards: Ward[]): SceneLabel[] {
   const labels = [...PLACES, ...LANDMARKS];
   for (const ward of wards) {
     const profile = districtFor(ward);
+    if (ward.id === PINGKANG_WARD) {
+      const { temple, manor, abbey } = PINGKANG_SITES;
+      for (const [id, name, site, height] of [
+        ['puti', '菩提寺（示意）', temple, 8.8],
+        ['li-linfu', '李林甫宅（示意）', manor, 7.2],
+        ['wanan', '万安观（示意）', abbey, 6.9],
+      ] as const) {
+        labels.push(local(`pingkang-${id}`, name, ward.x + site.x,
+          profile.elevation + height, ward.z + site.z, 190, 4));
+      }
+    }
     const name = WARD_LANDMARKS[ward.id] ?? WARD_TYPES[profile.family];
     if (name) {
       // 将组群名锚在主殿／主厅，而不是坊心或隔壁道路。

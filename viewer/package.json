@@ -5,6 +5,7 @@
     "type": "module",
     "scripts": {
         "dev": "vite --host 0.0.0.0",
+        "dev:studies": "vite --config vite.studies.config.ts",
         "typecheck": "tsc --noEmit",
         "build": "pnpm run typecheck && vite build",
         "package": "pnpm run typecheck && node scripts/package-viewer.mjs",

@@ -8,6 +8,7 @@ import { createPalaces } from './palaces';
 import { createStreetScenes } from './street-scenes';
 import { CITY, makeWards, random, SEED, type Ward } from './layout';
 import { buildWardInterior } from './ward-composition';
+import { buildWardApproach, buildWardFrontage, WARD_FRONTAGE_SAMPLE } from './ward-frontage';
 import { createMarkets } from './markets';
 import { createImperialCity, createNorthernQuarters, type TaijiLook } from './imperial-city';
 import type { TaijiBlocks } from './taiji-mass';
@@ -26,10 +27,12 @@ import { createAvenueDrains } from './avenue-drains';
 import { createMingdeGate } from './mingde-gate';
 import { createTemplePagodas } from './temple-pagodas';
 import { functionalPrototype } from './functional-architecture.ts';
+import { buildPingkang } from './pingkang';
+import { PINGKANG_WARD, type PingkangLook } from './pingkang-plan';
 
 export function createCity(
   scene: THREE.Scene, materials: Materials, taijiLook: TaijiLook = 'base', taijiGrayRoofs = false,
-  taijiBlocks?: TaijiBlocks, doubleEaves = false,
+  taijiBlocks?: TaijiBlocks, doubleEaves = false, pingkangLook: PingkangLook = 'grouped',
 ) {
   const batches = new Batches(scene, materials);
   const box = new THREE.BoxGeometry(1, 1, 1);
@@ -73,11 +76,12 @@ export function createCity(
 
   const perimeter = (
     x: number, z: number, w: number, d: number, h = 3, material: MaterialKey = 'earth',
-    y = 0, gate = 6,
+    y = 0, gate = 6, customSouth = false,
   ) => {
     for (const sign of [-1, 1]) {
       block(material, x + sign * w / 2, y + h / 2, z, 1, h, d);
       block('roof', x + sign * w / 2, y + h, z, 1.35, 0.22, d + 0.6);
+      if (sign === 1 && customSouth) continue;
       for (const edge of [-1, 1]) {
         const segment = (w - gate) / 2;
         const cx = x + edge * (gate / 2 + segment / 2);
@@ -88,7 +92,12 @@ export function createCity(
   };
 
   const wardShell = (ward: Ward, y = 0) => {
-    perimeter(ward.x, ward.z, ward.width, ward.depth, 3.4, 'earth', y);
+    const sample = ward.id === WARD_FRONTAGE_SAMPLE;
+    perimeter(ward.x, ward.z, ward.width, ward.depth, 3.4, 'earth', y, 6, sample);
+    if (sample) {
+      buildWardFrontage(kit, ward, y);
+      buildWardApproach(kit, ward, y);
+    }
     batches.hall(functionalPrototype('passage'),
       ward.x, ward.z + ward.depth / 2, 8, 4.5, 0.84, 0, y);
     if (y > 0) {
@@ -169,7 +178,15 @@ export function createCity(
     if (profile.family === 'market') continue;
     if (!lakeside) block('yard', ward.x, elevation / 2 + 0.025, ward.z,
       ward.width, elevation + 0.06, ward.depth, 0,
-       profile.family === 'artisan' ? '#c7c9c5' : CITY_SURFACES.wardYard);
+        profile.family === 'artisan' ? '#c7c9c5' : CITY_SURFACES.wardYard);
+    if (ward.id === PINGKANG_WARD) {
+      const localRng = random(SEED + 750);
+      buildPingkang(kit, ward, elevation, pingkangLook,
+        (x, z, size, y) => tree(x, z, size, y, localRng));
+      // 旧版三棵通用路旁树各采样三次，保留全城其余位置的随机序列。
+      for (let i = 0; i < 9; i++) rng();
+      continue;
+    }
     // 绿地只落在规划净空内，不穿建筑、通巷、井台和既有水岸。
     for (const patch of planWardGround(ward)) {
       block('grass', patch.x, elevation + 0.12, patch.z,

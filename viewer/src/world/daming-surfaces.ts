@@ -28,14 +28,16 @@ export function damingFinish(parts: PrototypePart[], screens = false): Prototype
   return finish;
 }
 
-export function damingPaving(kit: LandmarkKit, material: 'damingFlagstone' | 'damingBrick' | 'damingGround',
+export function damingPaving(kit: LandmarkKit,
+  material: 'damingFlagstone' | 'damingBrick' | 'damingGround' | 'hanyuanSlabs',
   x: number, z: number, w: number, d: number, y: number, tint = '#ffffff') {
   const geometry = new PlaneGeometry(w, d).rotateX(-Math.PI / 2);
   const uv = geometry.getAttribute('uv'), position = geometry.getAttribute('position');
   // 世界单位铺贴，连续院路共用接缝；院面放大时砖块不随之拉长。
-  const repeat = material === 'damingGround' ? 23 : 3.2;
+  const repeat = material === 'damingGround' ? 23 : material === 'hanyuanSlabs' ? 6.4 : 3.2;
+  const depthRepeat = material === 'hanyuanSlabs' ? 7.2 : repeat;
   for (let i = 0; i < uv.count; i++) {
-    uv.setXY(i, (x + position.getX(i)) / repeat, (z + position.getZ(i)) / repeat);
+    uv.setXY(i, (x + position.getX(i)) / repeat, (z + position.getZ(i)) / depthRepeat);
   }
   kit.batches.add(geometry, material, x, y, z, 1, 1, 1, 0, tint);
 }

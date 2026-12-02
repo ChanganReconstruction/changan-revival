@@ -4,7 +4,7 @@ import type { MaterialKey } from '../render/materials';
 import { boxGeometry, type PrototypePart } from './architecture.ts';
 import type { LandmarkKit } from './landmark-kit';
 
-export type PalaceBay = 'lattice' | 'shutter' | 'doors' | 'balustrade';
+export type PalaceBay = 'lattice' | 'shutter' | 'doors' | 'balustrade' | 'joinery';
 type Box = [number, number, number, number, number, number];
 const modules = new Map<PalaceBay, PrototypePart[]>();
 
@@ -61,8 +61,21 @@ export function columnFoot(radius: number, height: number) {
   ];
 }
 
-function combine(boxes: Box[]) {
-  const pieces = boxes.map((item) => boxGeometry(...item));
+function combine(boxes: Box[], grain = false) {
+  const pieces = boxes.map((item, index) => {
+    const g = boxGeometry(...item);
+    if (!grain) return g;
+    const [, , , w, h] = item;
+    const uv = g.getAttribute('uv');
+    const pos = g.getAttribute('position');
+    const horizontal = w > h;
+    for (let i = 0; i < uv.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      uv.setXY(i, (horizontal ? y : x) * 4 + index * .381,
+        (horizontal ? x : y) * 2 + index * .618);
+    }
+    return g;
+  });
   const merged = mergeGeometries(pieces);
   for (const piece of pieces) piece.dispose();
   if (!merged) throw new Error('宫殿开间构件合并失败');
@@ -74,24 +87,35 @@ export function palaceBay(kind: PalaceBay): PrototypePart[] {
   const cached = modules.get(kind);
   if (cached) return cached;
   const parts: PrototypePart[] = [];
+  const sample = kind === 'joinery';
   const add = (material: MaterialKey, boxes: Box[], tint: string, detail = false) =>
-    parts.push({ material, geometry: combine(boxes), tint, detail });
+    parts.push({ material, geometry: combine(boxes, sample && material === 'damingTimber'), tint, detail });
   if (kind === 'balustrade') {
     add('damingTimber', [[0, .12, 0, 1, .16, .31], [0, .88, 0, 1, .18, .39]], '#d1a288');
     // 两道水平压带和竖档；档间真正留空。
     add('damingTimber', [-.36, -.18, 0, .18, .36].map((x) => [x, .5, 0, .042, .64, .23]),
       '#a48168', true);
   } else {
-    const door = kind === 'doors', lattice = kind === 'lattice';
+    const door = kind === 'doors', lattice = kind === 'lattice' || sample;
     const frame: Box[] = [[-.474, .5, .34, .052, 1, .38], [.474, .5, .34, .052, 1, .38],
       [0, .95, .34, .93, .1, .38], [0, .075, .34, .93, .15, .43]];
-    add('damingTimber', frame, '#bd8c72');
+    add('damingTimber', frame, sample ? '#b68c76' : '#bd8c72');
     add('stone', [[0, -.015, .33, 1.06, .057, .66]], '#d9c7ad');
     if (lattice) {
       // 槛墙、内收底板和格棂分别建模，保证斜视时仍有进深。
       add('wood', [[0, .56, -.43, .942, .84, .07]], '#9f8b77');
-      add('damingTimber', [[0, .259, .085, .894, .224, .13], [0, .375, .15, .9, .04, .22],
-        [0, .41, .06, .894, .028, .16]], '#b3886a');
+      if (sample) {
+        // 深底板只从细缝可见。板条略内收，压条与横档在前，斜视也读得出层次。
+        add('damingTimber', [[0, .25, .025, .9, .205, .055]], '#8b6250');
+        add('damingTimber', Array.from({ length: 6 }, (_, i) =>
+          [(i - 2.5) * .149, .251, .076 + (i % 3) * .007, .145, .194, .09]), '#d3b09a');
+        add('damingTimber', [[0, .166, .14, .9, .027, .18], [0, .36, .15, .9, .041, .22],
+          [0, .403, .078, .893, .025, .17], [-.443, .258, .14, .028, .204, .155],
+          [.443, .258, .14, .028, .204, .155]], '#bd957d');
+      } else {
+        add('damingTimber', [[0, .259, .085, .894, .224, .13], [0, .375, .15, .9, .04, .22],
+          [0, .41, .06, .894, .028, .16]], '#b3886a');
+      }
       const bars: Box[] = [];
       for (let i = -5; i <= 5; i++) bars.push([i * .081, .646, .08, .021, .5, .13]);
       for (const y of [.53, .67, .81]) bars.push([0, y, .11, .9, .026, .11]);
@@ -112,7 +136,9 @@ export function palaceBay(kind: PalaceBay): PrototypePart[] {
 }
 
 export function placePalaceBay(kit: LandmarkKit, kind: PalaceBay, x: number, y: number, z: number,
-  width: number, height: number, depth: number, angle = 0) {
-  for (const part of palaceBay(kind)) kit.batches.add(part.geometry, part.material, x, y, z,
+  width: number, height: number, depth: number, angle = 0,
+  paint: 'damingTimber' | 'hanyuanPaint' = 'damingTimber') {
+  for (const part of palaceBay(kind)) kit.batches.add(part.geometry,
+    part.material === 'damingTimber' ? paint : part.material, x, y, z,
     width, height, depth, angle, part.tint, part.detail);
 }

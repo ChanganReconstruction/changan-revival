@@ -6,7 +6,7 @@ import { officePrototype } from '../src/world/office-architecture.ts';
 import { paintedPalacePrototype, palacePrototype } from '../src/world/royal-architecture.ts';
 import { createImperialCity, createNorthernQuarters, type TaijiLook } from '../src/world/imperial-city.ts';
 import type { LandmarkKit } from '../src/world/landmark-kit.ts';
-import type { TaijiBlocks } from '../src/world/taiji-mass.ts';
+import { taijiMainDoubleEaves, type TaijiBlocks } from '../src/world/taiji-mass.ts';
 import { makeSceneLabels } from '../src/world/landmark-labels.ts';
 import { CITY, makeWards } from '../src/world/layout.ts';
 import {
@@ -139,6 +139,21 @@ test('太极宫体量样板独立切换，主殿居中，门下贯通且前庭�
     assert.equal(colored.length, expanded ? 20 : 19);
     assert.ok(colored.every(([material, , , z, , , , , tint]) =>
       material === 'taijiMass' && Math.abs(z + 650) < 22 && tint === '#975842'));
+  }
+  const defaultHall = collect('mosaic', true, 'accent', true);
+  const previewRoof = taijiMainDoubleEaves();
+  const floor = 0.14 + 5.7;
+  assert.equal(previewRoof.parts.length, 6);
+  for (const { geometry, tint, y, width, height, depth } of previewRoof.parts) {
+    if (geometry) {
+      assert.ok(defaultHall.forms.some(([shape, material, x, py, z, w, h, d, , color]) =>
+        shape === geometry && material === 'taijiMass' && x === 0 && z === -650
+        && py === floor + y && w === width && h === height && d === depth && color === tint));
+    } else {
+      assert.ok(defaultHall.blocks.some(([material, x, py, z, w, h, d, , color]) =>
+        material === 'taijiMass' && x === 0 && z === -650 && py === floor + y
+        && w === width && h === height && d === depth && color === tint));
+    }
   }
   assert.deepEqual(collect('dense', false, 'accent'), dense);
 });

@@ -5,7 +5,7 @@ import { boxGeometry } from './architecture.ts';
 import { damingContact, damingPaving, damingPlinth, damingWall } from './daming-surfaces.ts';
 import { placePalaceBay } from './palace-modules.ts';
 import { placePalaceGallery, placePalaceGalleryElbow } from './palace-gallery.ts';
-import { hanyuanWing, HANYUAN_LAYOUT } from './royal-architecture.ts';
+import { hanyuanWing, HANYUAN_JOINERY_BAY, HANYUAN_LAYOUT } from './royal-architecture.ts';
 
 export const HANYUAN_ORIGIN = { x: 520, z: -860 };
 export const HANYUAN_STAIR_WIDTH = 5;
@@ -107,12 +107,13 @@ export function createHanyuanTerraces(kit: LandmarkKit) {
 export function createHanyuanBays(kit: LandmarkKit) {
   const { x, z } = HANYUAN_ORIGIN;
   for (let i = 0; i < HANYUAN_LAYOUT.coreBays; i++) {
-    const kind = i === 5 ? 'doors' : i === 0 || i === 10 ? 'shutter' : 'lattice';
-    placePalaceBay(kit, kind, x + (i - 5) * 7, 18.25, z + 13.1, 6.63, 8.4, .99);
+    const kind = i === HANYUAN_JOINERY_BAY ? 'joinery'
+      : i === 5 ? 'doors' : i === 0 || i === 10 ? 'shutter' : 'lattice';
+    placePalaceBay(kit, kind, x + (i - 5) * 7, 18.25, z + 13.1, 6.63, 8.4, .99, 0, 'hanyuanPaint');
   }
   for (const side of [-1, 1]) for (let i = -1; i <= 1; i++) {
     placePalaceBay(kit, i === 0 ? 'lattice' : 'shutter',
-      x + side * 38.75, 18.25, z + i * 8.58, 8.34, 8.4, .9, side * Math.PI / 2);
+      x + side * 38.75, 18.25, z + i * 8.58, 8.34, 8.4, .9, side * Math.PI / 2, 'hanyuanPaint');
   }
 }
 

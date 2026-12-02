@@ -7,6 +7,7 @@
     },
     "scripts": {
         "preview:viewer": "pnpm --filter viewer dev --port 5174",
+        "preview:studies": "pnpm --filter viewer dev:studies",
         "package:viewer": "pnpm --filter viewer run package",
         "prepare:scene": "node viewer/scripts/prepare-scene.mjs",
         "check": "biome check . && pnpm --filter viewer typecheck",

@@ -6,6 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createMaterials } from './render/materials';
+import { hanyuanRoofMaterial } from './render/hanyuan-roof';
 import { Environment, type Hour } from './render/environment';
 import { CityActivity } from './render/city-activity';
 import { createCity } from './world/city';
@@ -109,12 +110,14 @@ async function start() {
     taijiLook === 'mosaic' && params.get('taijiLight') === 'side');
   // 先让加载界面完成一帧，再生成城市，避免首屏无反馈。
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  materials.hanyuanRoof = await hanyuanRoofMaterial(params.get('hanyuanRoof'), materials.damingRoof);
   const blocks = params.get('taijiBlocks') ?? (defaultTaiji ? 'accent' : null);
   const doubleEaves = (params.get('taijiEaves') ?? (defaultTaiji ? 'double' : null)) === 'double';
   const grayRoofs = (params.get('taijiRoof') ?? (defaultTaiji ? 'gray' : null)) === 'gray';
   const taijiBlocks = (blocks === 'court' || blocks === 'palette' || blocks === 'both' || blocks === 'accent')
     ? blocks : undefined;
-  const city = createCity(scene, materials, taijiLook, grayRoofs, taijiBlocks, doubleEaves);
+  const pingkangLook = params.get('pingkangLook') === 'linear' ? 'linear' : 'grouped';
+  const city = createCity(scene, materials, taijiLook, grayRoofs, taijiBlocks, doubleEaves, pingkangLook);
   const activity = new CityActivity(scene, city.wards, city.roadHeight);
   let activityEnabled = params.get('activity') !== '0' && !reducedMotion;
   let activityHour: Hour = environment.hour;
@@ -422,6 +425,8 @@ async function start() {
     clearJianfusiSelection();
     if (id === 'curfew') setHour('night');
     activeView = id;
+    camera.near = view.eyeLevel ? 0.35 : 5;
+    camera.updateProjectionMatrix();
     walkEnter.hidden = !Object.hasOwn(WALK_ENTRIES, id);
     document.querySelectorAll('[data-ward].selected').forEach((item) => {
       item.classList.remove('selected');

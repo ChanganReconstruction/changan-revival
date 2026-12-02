@@ -44,6 +44,8 @@ const blockRoofs = {
   gallery: '#656b60', lodge: '#72766c', annex: '#6e7367',
 } as const;
 const STONE = '#c6bbab', COURT = '#9c9da1';
+const MAIN_HALL = { w: 116, d: 57, eave: 14.6, rise: 15, roof: 'hip' } as const;
+const MAIN_ACCENT = '#975842';
 
 export type TaijiBlocks = 'court' | 'palette' | 'both' | 'accent';
 
@@ -54,6 +56,37 @@ type Hall = {
   tile?: keyof typeof roofTints; wall?: string; turn?: boolean; base?: number; open?: boolean;
   columns?: number; verandah?: boolean; doubleEaves?: boolean;
 };
+type RoofPart = {
+  y: number; width: number; height: number; depth: number; tint: string; geometry?: BufferGeometry;
+};
+
+function doubleEaveParts({ w, d, eave, rise, roof }: Pick<Hall, 'w' | 'd' | 'eave' | 'rise' | 'roof'>,
+  roofTint: string, wall: string): RoofPart[] {
+  const lower = eave - 2, upper = eave + 6;
+  const lowerW = w * 1.06, upperW = w * 0.85, upperD = d * 0.72, upperRise = rise - 2.5;
+  const band = upper - lower;
+  const parts: RoofPart[] = [
+    { y: lower - 0.33, width: lowerW * 0.985, height: 0.66, depth: d * 0.98, tint: SHADE },
+    { y: lower, width: lowerW, height: 4.2, depth: d, tint: roofTint, geometry: lowerEave },
+    { y: lower + band / 2, width: w * 0.74, height: band, depth: d * 0.59, tint: wall },
+    { y: upper - 0.33, width: upperW * 0.985, height: 0.66, depth: upperD * 0.98, tint: SHADE },
+    { y: upper, width: upperW, height: upperRise, depth: upperD, tint: roofTint, geometry: roofs[roof] },
+  ];
+  if (rise >= 7) parts.push({ y: upper + upperRise, width: upperW * (roof === 'hip' ? 0.54 : 0.77),
+    height: 0.44, depth: 0.54, tint: roofTint });
+  return parts;
+}
+
+export function taijiMainDoubleEaves() {
+  const { w, d, eave } = MAIN_HALL;
+  return {
+    width: w * 1.06,
+    eaveY: eave - 2,
+    body: { width: w * 0.79, depth: d * 0.62, top: eave - 2 - 0.65 },
+    parts: doubleEaveParts(MAIN_HALL, roofTints.main[1], MAIN_ACCENT),
+  };
+}
+
 type Footprint = { x: number; z: number; w: number; d: number };
 const overlaps = (a: Footprint, b: Footprint, gap = 0) =>
   Math.abs(a.x - b.x) < (a.w + b.w) / 2 + gap && Math.abs(a.z - b.z) < (a.d + b.d) / 2 + gap;
@@ -104,20 +137,17 @@ export function buildTaijiMass(kit: LandmarkKit, mode: 'mass' | 'dense' | 'mosai
           width, wallH, width, tile === 'main' && accentMain ? wall : clay);
       }
     }
-    const lowerW = doubleEaves ? w * 1.06 : w;
-    put(0, floor + lower - 0.33, 0, lowerW * 0.985, 0.66, d * 0.98, SHADE);
-    const upper = doubleEaves ? eave + 6 : eave;
-    const upperW = doubleEaves ? w * 0.85 : w, upperD = doubleEaves ? d * 0.72 : d;
-    const upperRise = doubleEaves ? rise - 2.5 : rise;
     if (doubleEaves) {
       // 拉开两层檐口，让下檐坡面和中间整段墙身在远观时都能读出。
-      batches.add(lowerEave, 'taijiMass', x, floor + lower, z, lowerW, 4.2, d, angle, roofTint);
-      const band = upper - lower;
-      put(0, floor + lower + band / 2, 0, w * 0.74, band, d * 0.59, wall);
-      put(0, floor + upper - 0.33, 0, upperW * 0.985, 0.66, upperD * 0.98, SHADE);
+      for (const { geometry, y, width, height, depth, tint } of doubleEaveParts({ w, d, eave, rise, roof }, roofTint, wall)) {
+        if (geometry) batches.add(geometry, 'taijiMass', x, floor + y, z, width, height, depth, angle, tint);
+        else put(0, floor + y, 0, width, height, depth, tint);
+      }
+      return;
     }
-    batches.add(roofs[roof], 'taijiMass', x, floor + upper, z, upperW, upperRise, upperD, angle, roofTint);
-    if (rise >= 7) put(0, floor + upper + upperRise, 0, upperW * (roof === 'hip' ? 0.54 : 0.77),
+    put(0, floor + eave - 0.33, 0, w * 0.985, 0.66, d * 0.98, SHADE);
+    batches.add(roofs[roof], 'taijiMass', x, floor + eave, z, w, rise, d, angle, roofTint);
+    if (rise >= 7) put(0, floor + eave + rise, 0, w * (roof === 'hip' ? 0.54 : 0.77),
       0.44, 0.54, roofTint);
   };
 
@@ -161,9 +191,8 @@ export function buildTaijiMass(kit: LandmarkKit, mode: 'mass' | 'dense' | 'mosai
     solid(0, grade + bottom + h / 2, -650, w, h, d, STONE);
   }
   for (const x of [-28, 0, 28]) stairs(x, -626.05, x === 0 ? 15 : 10, 5.7, 12);
-  hall({ x: 0, z: -650, w: 116, d: 57, base: grade + 5.7, platform: 0,
-    eave: 14.6, rise: 15, roof: 'hip', tile: 'main',
-    wall: accentMain ? '#975842' : blockPalette ? '#9c6451' : '#88604f',
+  hall({ ...MAIN_HALL, x: 0, z: -650, base: grade + 5.7, platform: 0, tile: 'main',
+    wall: accentMain ? MAIN_ACCENT : blockPalette ? '#9c6451' : '#88604f',
     columns: 9, verandah: true, doubleEaves: mosaic && doubleEaves });
   for (const side of [-1, 1]) {
     wing(side * 76, -618, 65);
