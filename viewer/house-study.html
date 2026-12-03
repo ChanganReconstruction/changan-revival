@@ -20,7 +20,8 @@
             <section id="building-section" aria-label="建筑样板">
             <fieldset aria-label="建筑样板对照">
                 <button type="button" data-view="buildings" aria-pressed="true">六种住宅单体</button>
-                <button type="button" data-view="houseCourts" aria-pressed="false">三套住宅院落</button>
+                <button type="button" data-view="buildingSides" aria-pressed="false">住宅斜看屋檐</button>
+                <button type="button" data-view="houseCourts" aria-pressed="false">十种住宅院落</button>
                 <button type="button" data-view="houseLane" aria-pressed="false">住宅巷口平视</button>
                 <button type="button" data-view="palaceBuildings" aria-pressed="false">宫殿样板</button>
                 <button type="button" data-view="openBuildings" aria-pressed="false">五种开敞建筑</button>
@@ -38,6 +39,7 @@
                 <button type="button" data-view="roofs" aria-pressed="false">六种屋盖</button>
                 <button type="button" data-view="layeredRoofs" aria-pressed="false">单檐／重檐</button>
                 <button type="button" data-view="palaceWalls" aria-pressed="false">殿堂墙身</button>
+                <button type="button" data-view="wallTypes" data-wall-type-entry aria-controls="wall-type-views" aria-pressed="false">墙体与围挡总览</button>
                 <button type="button" data-view="cityWall" aria-pressed="false">外郭城墙试件</button>
                 <button type="button" data-view="longCityWall" data-wall-entry aria-pressed="false">普通城墙长段</button>
                 <button type="button" data-view="gates" data-gate-entry aria-controls="gate-views" aria-pressed="false">门类总览</button>
@@ -61,10 +63,26 @@
                 <button type="button" data-view="governmentPrefecture" aria-pressed="false">府廨看分院</button>
                 <button type="button" data-view="governmentCentral" aria-pressed="false">中央署院看排布</button>
             </fieldset>
+            <fieldset class="building-legend" id="court-controls" aria-label="住宅院落近看" hidden>
+                <label for="court-select">住宅院落</label>
+                <select id="court-select"><option value="">十种同尺度对照</option></select>
+            </fieldset>
             <fieldset class="building-legend" id="long-wall-views" aria-label="普通城墙机位" hidden>
                 <button type="button" data-view="longCityWall" aria-pressed="false">城外斜看</button>
                 <button type="button" data-view="longCityWallEye" aria-pressed="false">沿墙平视</button>
                 <button type="button" data-view="longCityWallInner" aria-pressed="false">城内看坡道</button>
+            </fieldset>
+            <fieldset class="building-legend" id="wall-type-views" aria-label="墙体样板机位" hidden>
+                <button type="button" data-view="wallTypes" aria-pressed="false">同尺度对照</button>
+                <button type="button" data-view="wardWall" aria-pressed="false">坊墙转角</button>
+                <button type="button" data-view="plasterWall" aria-pressed="false">白灰墙断面</button>
+                <button type="button" data-view="brickGate" aria-pressed="false">墙脚局部包砖</button>
+                <button type="button" data-view="galleryWall" aria-pressed="false">院内看回廊</button>
+                <button type="button" data-view="galleryWallOuter" aria-pressed="false">院外看实墙</button>
+                <button type="button" data-view="adobeWall" aria-pressed="false">土坯墙</button>
+                <button type="button" data-view="masonryWall" aria-pressed="false">整砌砖墙</button>
+                <button type="button" data-view="redSkirtGate" aria-pressed="false">红色墙裙断面</button>
+                <button type="button" data-view="timberFence" aria-pressed="false">木栅栏</button>
             </fieldset>
             <fieldset class="building-legend" id="gate-views" aria-label="门类对照" hidden>
                 <button type="button" data-view="gates" aria-pressed="false">全部 13 款</button>
@@ -226,6 +244,6 @@
             </section>
             </section>
         </main>
-        <script type="module" src="/src/studies/house/main.ts"></script>
+        <script type="module" src="/src/apps/studies/house/main.ts"></script>
     </body>
 </html>

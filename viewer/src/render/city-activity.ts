@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import type { Hour } from './environment';
 import { activityHeight, activityPose, activityPresent, makeActivityActors, makeActivityRoutes,
-  type ActivityPose } from '../world/city-activity';
-import type { Ward } from '../world/layout';
+  type ActivityPose } from '../world/city/activity';
+import type { Ward } from '../world/layout/layout';
 
 // One draw per shared primitive, independent of the number of actors.
 export class CityActivity {

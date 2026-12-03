@@ -11,7 +11,7 @@ export const BUILDING_PRESETS = {
     dwelling: { label: "普通民居", width: 8.3, depth: 4.9, wallHeight: 2.95, plinthHeight: 0.36, roofRise: 1.79, plinth: "low", roof: "gable", bays: 3 },
     mainHouse: { label: "宽裕宅院正屋", width: 12, depth: 6.8, wallHeight: 3.55, plinthHeight: 0.66, roofRise: 2.35, plinth: "faced", roof: "gable", bays: 5 },
     officialHouse: { label: "官宅正堂", width: 15, depth: 8.2, wallHeight: 4.05, plinthHeight: 0.82, roofRise: 2.65, plinth: "faced", roof: "gable", bays: 5 },
-    nobleHouse: { label: "贵族宅第正堂", width: 19, depth: 10.4, wallHeight: 4.55, plinthHeight: 1.08, roofRise: 3.18, plinth: "terrace", roof: "gable", bays: 7 },
+    nobleHouse: { label: "贵族宅第正堂", width: 19, depth: 10.4, wallHeight: 4.55, plinthHeight: 1.08, roofRise: 3.18, plinth: "terrace", roof: "hipgable", bays: 7 },
     courtLoft: { label: "两层院楼", width: 8.8, depth: 5.8, wallHeight: 5.15, plinthHeight: 0.44, roofRise: 1.95, plinth: "faced", roof: "gable", bays: 3 },
     hall: { label: "礼仪堂", width: 16, depth: 9.2, wallHeight: 4.35, plinthHeight: 1.02, roofRise: 2.85, plinth: "terrace", roof: "hipgable", bays: 5 },
     palaceHall: { label: "宫殿配殿", width: 21, depth: 12, wallHeight: 5.15, plinthHeight: 1.32, roofRise: 3.65, plinth: "terrace-paired", roof: "hip", bays: 7 },
@@ -26,6 +26,15 @@ export const RESIDENTIAL_KINDS = ["lowHouse", "dwelling", "mainHouse", "official
 export const SUPPLEMENTAL_KINDS = ["hall", "gallery", "pavilion", "towerHall"] as const;
 export const PALACE_KINDS = ["palaceHall", "palaceMain"] as const;
 type Dimensions = { width: number; depth: number; wallHeight: number; plinthHeight: number; roofRise: number };
+// Roof projections and exposed structures are silhouette choices for these samples.
+const residentialEaves: Partial<Record<BuildingKind, { width: number; depth: number; eaveBands?: boolean }>> = {
+    lowHouse: { width: 1.025, depth: 1.16, eaveBands: false },
+    dwelling: { width: 1.13, depth: 1.40, eaveBands: true },
+    mainHouse: { width: 1.22, depth: 1.45, eaveBands: true },
+    officialHouse: { width: 1.08, depth: 1.30, eaveBands: false },
+    nobleHouse: { width: 1.26, depth: 1.40 },
+    courtLoft: { width: 1.18, depth: 1.22, eaveBands: false },
+};
 const riseFactors = [0.95, 1, 1.05] as const;
 const wallTones = [0.92, 0.96, 1, 1.04, 1.08] as const;
 
@@ -57,8 +66,9 @@ export function planBuilding(kind: BuildingKind, dimensions: Partial<Dimensions>
     const verandaDepth = kind === "officialHouse" ? depth * 0.24 : kind === "nobleHouse" ? depth * 0.30 : 0;
     const plinthZ = verandaDepth / 2, roofZ = kind === "nobleHouse" ? plinthZ : 0;
     const plinth: PlinthSpec = { type: preset.plinth, width: width * 1.15, depth: depth * 1.27 + verandaDepth, height: plinthHeight };
-    const roofWidth = width * (preset.roof === "gable" ? 1.13 : 1.22);
-    const roofDepth = depth * (preset.roof === "gable" ? 1.40 : 1.22) + 2 * roofZ;
+    const eaves = residentialEaves[kind];
+    const roofWidth = width * (eaves?.width ?? (preset.roof === "gable" ? 1.13 : 1.22));
+    const roofDepth = depth * (eaves?.depth ?? (preset.roof === "gable" ? 1.40 : 1.22)) + 2 * roofZ;
     const variation = buildingVariation(objectId);
     const rise = roofRise * variation.roofRiseFactor;
     const lower = { width: roofWidth, depth: roofDepth, rise, type: preset.roof };
@@ -66,7 +76,7 @@ export function planBuilding(kind: BuildingKind, dimensions: Partial<Dimensions>
         ...lower, type: "hip", eaves: "double", rise: rise * 0.25,
         opening: { width: roofWidth * 0.61, depth: roofDepth * 0.61 },
         upper: { width: roofWidth * 0.79, depth: roofDepth * 0.79, rise: rise * 0.75, eaveOffset: roofRise * 0.50 },
-    } : { ...lower, eaves: "single" };
+    } : { ...lower, eaves: "single", eaveBands: eaves?.eaveBands };
     const wallTop = plinthHeight + wallHeight;
     const roofPlan = planRoof(roof);
     const { profile, thickness, mountingY } = roofPlan;
@@ -84,7 +94,7 @@ export function planBuilding(kind: BuildingKind, dimensions: Partial<Dimensions>
         depth: kind === "officialHouse" ? verandaDepth : depth * 0.14,
         width: width * (kind === "officialHouse" ? 0.58 : 0.30),
         seat: plinthHeight + wallHeight * (kind === "officialHouse" ? 0.68 : 0.74),
-        stations: kind === "officialHouse" ? [-0.45, -0.17, 0.17, 0.45] : [-0.39, 0.39],
+        stations: kind === "officialHouse" ? [-0.44, 0.44] : [-0.39, 0.39],
     } : null;
     return {
         width, depth, wallHeight, wallTop, plinth, roof, eaveY, doors, windows, variation, bays: preset.bays,
@@ -99,6 +109,21 @@ export function planBuilding(kind: BuildingKind, dimensions: Partial<Dimensions>
 }
 
 const material = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.91 });
+// Earth, pale plaster, timber and grey ceramics: display colours, not rank colours.
+const residentialFinishes = {
+    lowHouse: { wall: "#ae8866", roof: "#74675c", wood: "#71513a" },
+    dwelling: { wall: WALL_COLORS.house[0], roof: "#646460", wood: "#594638" },
+    mainHouse: { wall: "#ceb38d", roof: "#606762", wood: "#72533a" },
+    officialHouse: { wall: "#c0ad9c", roof: "#59666e", wood: "#805642" },
+    nobleHouse: { wall: "#d7c7a9", roof: "#525e59", wood: "#794c39" },
+    courtLoft: { wall: "#b39578", roof: "#6d625d", wood: "#5a4032" },
+} as const;
+const houseFinishes = new Map<BuildingKind, { wall: THREE.MeshStandardMaterial; roof: THREE.MeshStandardMaterial; wood: THREE.MeshStandardMaterial }>(
+    RESIDENTIAL_KINDS.map((kind) => {
+        const { wall, roof, wood } = residentialFinishes[kind];
+        return [kind, { wall: material(wall), roof: material(roof), wood: material(wood) }];
+    }),
+);
 const finishes = {
     house: WALL_COLORS.house.map(material),
     standard: material(WALL_COLORS.palace.standard),
@@ -110,6 +135,23 @@ const finishes = {
     shutter: material("#564638"),
     pottery: material("#945f46"),
 };
+const mappedRoofs = new WeakMap<THREE.MeshStandardMaterial, Map<THREE.Material, THREE.MeshStandardMaterial>>();
+function withRoofColor(base: THREE.Material | undefined, roof: THREE.MeshStandardMaterial) {
+    if (base === undefined) return roof;
+    if (!(base instanceof THREE.MeshStandardMaterial)) return base;
+    let colors = mappedRoofs.get(base);
+    if (!colors) {
+        colors = new Map();
+        mappedRoofs.set(base, colors);
+    }
+    let finish = colors.get(roof);
+    if (!finish) {
+        finish = base.clone();
+        finish.color.copy(roof.color);
+        colors.set(roof, finish);
+    }
+    return finish;
+}
 const cube = new THREE.BoxGeometry();
 const jar = new THREE.LatheGeometry([
     new THREE.Vector2(0.32, 0), new THREE.Vector2(0.49, 0.24), new THREE.Vector2(0.43, 0.56),
@@ -157,10 +199,10 @@ export function buildBuilding(kind: BuildingKind, dimensions: Partial<Dimensions
     const { width, depth, wallHeight, plinth, roof, eaveY } = plan;
     const building = new THREE.Group();
     building.name = BUILDING_PRESETS[kind].label;
-    const wallMaterial = kind === "palaceMain" ? finishes.palace
-        : kind === "dwelling" || kind === "lowHouse" || kind === "courtLoft" || kind === "gallery" ? finishes.house[0]
-        : (RESIDENTIAL_KINDS as readonly BuildingKind[]).includes(kind) ? finishes.house[1] : finishes.standard;
+    const house = houseFinishes.get(kind);
+    const wallMaterial = house?.wall ?? (kind === "palaceMain" ? finishes.palace : kind === "gallery" ? finishes.house[0] : finishes.standard);
     const wallFinish = tintWall(wallMaterial, plan.variation.wallTone);
+    const roofFinish = house ? withRoofColor(tileMaterial, house.roof) : tileMaterial ?? finishes.edge;
     function mesh(geometry: THREE.BufferGeometry, finish: THREE.Material, name: string, y = 0) {
         const part = new THREE.Mesh(geometry, finish);
         part.name = name;
@@ -187,7 +229,7 @@ export function buildBuilding(kind: BuildingKind, dimensions: Partial<Dimensions
     }
     for (const { parts, eaveOffset } of getRoofAssembly(roof)) {
         for (const [part, finish, name] of [
-            [parts.surface, tileMaterial ?? finishes.edge, "roof-surface"], [parts.underside, finishes.soffit, "roof-soffit"],
+            [parts.surface, roofFinish, "roof-surface"], [parts.underside, finishes.soffit, "roof-soffit"],
             [parts.trim, finishes.edge, "roof-edge"], [parts.ridge, finishes.edge, "ridge"],
         ] as const) {
             if (part) mesh(part, finish, name, eaveY + eaveOffset).position.z = plan.roofZ;
@@ -201,10 +243,10 @@ export function buildBuilding(kind: BuildingKind, dimensions: Partial<Dimensions
         part.castShadow = false;
         return part;
     }
-    if ((RESIDENTIAL_KINDS as readonly BuildingKind[]).includes(kind)) {
+    const wood = house?.wood ?? finishes.timber;
+    if (house) {
         const doorHeight = (plan.floorY ?? plan.wallTop) - ground;
-        const finish = kind === "dwelling" ? finishes.shutter : finishes.timber;
-        mark("wood-door", finish, 0, ground, front, plan.doors[0].width, doorHeight * 0.72, depth * 0.018);
+        mark("wood-door", wood, 0, ground, front, plan.doors[0].width, doorHeight * 0.72, depth * 0.018);
     }
     if (kind === "lowHouse") {
         const vessel = mesh(jar, finishes.pottery, "doorstep-jar", ground);
@@ -216,7 +258,7 @@ export function buildBuilding(kind: BuildingKind, dimensions: Partial<Dimensions
         const spec = { type: "shed", eaves: "single", width: porchWidth, depth: porchDepth, rise: wallHeight * 0.085 } as const;
         const porch = getRoofAssembly(spec)[0].parts;
         for (const [part, finish, name] of [
-            [porch.surface, tileMaterial ?? finishes.edge, "entry-canopy"],
+            [porch.surface, roofFinish, "entry-canopy"],
             [porch.underside, finishes.soffit, "canopy-soffit"],
             [porch.trim, finishes.edge, "canopy-edge"],
         ] as const) {
@@ -228,16 +270,21 @@ export function buildBuilding(kind: BuildingKind, dimensions: Partial<Dimensions
         const [a, b] = [profile[index - 1], profile[index]];
         const postTop = seat + THREE.MathUtils.lerp(a[1], b[1], (postRun - a[0]) / (b[0] - a[0])) - 0.02;
         for (const station of stations) {
-            mark("canopy-post", finishes.timber, station * porchWidth, ground, front + porchDepth * 0.84, width * 0.012, postTop - ground, depth * 0.022).castShadow = true;
+            mark("canopy-post", wood, station * porchWidth, ground, front + porchDepth * 0.84, width * 0.016, postTop - ground, depth * 0.022).castShadow = true;
         }
     } else if (kind === "nobleHouse") {
-        for (const station of [-0.45, -0.27, -0.09, 0.09, 0.27, 0.45]) {
-            mark("veranda-post", finishes.timber, width * station, ground, front + plan.verandaDepth * 0.88, width * 0.014, wallHeight, width * 0.014).castShadow = true;
+        for (const station of [-0.545, -0.21, 0.21, 0.545]) {
+            mark("veranda-post", wood, width * station, ground, front + plan.verandaDepth * 0.88, width * 0.018, wallHeight, width * 0.018).castShadow = true;
+        }
+        for (const side of [-1, 1]) {
+            mark("veranda-return-post", wood, side * width * 0.545, ground, depth * 0.085, width * 0.018, wallHeight, width * 0.018).castShadow = true;
         }
     } else if (plan.floorY !== null) {
-        mark("floor-band", finishes.timber, 0, plan.floorY - wallHeight * 0.017, front, width, wallHeight * 0.034, depth * 0.024);
+        mark("floor-band", wood, 0, plan.floorY - wallHeight * 0.017, front, width, wallHeight * 0.034, depth * 0.024);
         for (const sign of [-1, 1]) {
+            mark("floor-band-return", wood, sign * width / 2, plan.floorY - wallHeight * 0.017, 0, width * 0.014, wallHeight * 0.034, depth * 1.024);
             mark("upper-shutter", finishes.shutter, sign * width * 0.19, plan.floorY + wallHeight * 0.123, front, width * 0.115, wallHeight * 0.19, depth * 0.018);
+            mark("side-upper-shutter", finishes.shutter, sign * width / 2, plan.floorY + wallHeight * 0.123, 0, width * 0.014, wallHeight * 0.19, depth * 0.18);
         }
     }
     return building;

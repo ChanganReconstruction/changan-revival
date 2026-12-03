@@ -3,6 +3,14 @@
 独立的 Three.js 唐代长安浏览应用，采用低多边形几何、程序材质与实例化绘制。
 年代意象为开元—天宝，不逐栋高精建模，不依赖原体素项目运行。
 
+## 目录结构
+
+- `src/apps/`：可运行的入口应用。`city/` 是全城浏览，`pingkang/` 是平康坊试点，`studies/` 是建筑与山水样板。
+- `src/world/`：场景领域代码。`city/` 负责城市组装，`landmarks/` 放单点建筑与宫苑，`wards/` 放坊内院巷，`water/` 放渠池，`landscape/` 放地形山川，`layout/` 放坊位与宫城骨架，`factories/` 放可独立复用的道路、园林、水体和街渠工厂，`architecture/` 与 `vegetation/` 放共享原型。
+- `src/render/`：材质、光照、后处理、实例化绘制与画质分辨率。
+- `docs/`：复原证据、设计指南、模型工厂索引、制作手册和早期修正记录。入口见[文档索引](./docs/README.md)。
+- `tests/`：按 `src/` 的 `apps/`、`world/`、`render/` 分层放单元测试，`browser/` 放浏览器检查；`scripts/`：构建、打包与场景准备脚本。
+
 ## 当前：整体观感改造（修正2）
 
 以下为并入主仓库前的原型改造记录；截图和浏览器报告属于本地生成产物，不随源码提交。
@@ -17,11 +25,11 @@
 - 天空增加与方向光一致的太阳/月盘和克制光晕，降低远景雾密度，金色时段采用低太阳长影。
 
 水渠基本布局和宽深层级保留，没有继续大改渠线。本轮体量、色组与林苑为艺术化构图，
-不是新增历史测绘结论；[证据说明](<RESEARCH.md>)继续区分可靠关系与推定部分。
+不是新增历史测绘结论；[证据说明](<./docs/RESEARCH.md>)继续区分可靠关系与推定部分。
 
-[全城鸟瞰](<artifacts/atmosphere/city.png>)、[正俯视](<artifacts/atmosphere/plan.png>)、
-[街坊近景](<artifacts/atmosphere/craft.png>)、[宫城](<artifacts/atmosphere/palace.png>)、
-[金色全景](<artifacts/atmosphere-golden/city.png>)、[太阳与远山](<artifacts/atmosphere-golden/sunsetStudy.png>)。
+[全城鸟瞰](<./artifacts/atmosphere/city.png>)、[正俯视](<./artifacts/atmosphere/plan.png>)、
+[街坊近景](<./artifacts/atmosphere/craft.png>)、[宫城](<./artifacts/atmosphere/palace.png>)、
+[金色全景](<./artifacts/atmosphere-golden/city.png>)、[太阳与远山](<./artifacts/atmosphere-golden/sunsetStudy.png>)。
 
 ### 本轮集中验证（2026-11-17）
 
@@ -51,8 +59,8 @@
 测试使用 SwiftShader 软件 GPU，不据 1–2 FPS 的软件计数承诺实体显卡流畅度。
 主脚本 687.61 kB（gzip 193.31 kB），大于 500 kB 的分包提示仍保留。
 
-完整报告：[标准档](<artifacts/atmosphere-ui/browser-report.json>)、
-[精致档](<artifacts/atmosphere-high/browser-report.json>)。
+完整报告：[标准档](<./artifacts/atmosphere-ui/browser-report.json>)、
+[精致档](<./artifacts/atmosphere-high/browser-report.json>)。
 
 以下保留前几轮的实施与测试记录，不代表其时状态仍是当前约束。
 
@@ -66,9 +74,9 @@
 没有改田草纹理、原树位、普通建筑或已确认的色彩比例。全程水源、苑内续接和出水仍有省略，
 不能把目前街段称作完整五渠，更不能把766年支线混入开元—天宝。
 
-[西部渠段](<artifacts/channel-hierarchy/westernOverview.png>)、
-[过街关系](<artifacts/channel-hierarchy/westernBridge.png>)、
-[细沟近景](<artifacts/channel-hierarchy/drainDetail.png>)供内部对照，最终统一展示验收。
+[西部渠段](<./artifacts/channel-hierarchy/westernOverview.png>)、
+[过街关系](<./artifacts/channel-hierarchy/westernBridge.png>)、
+[细沟近景](<./artifacts/channel-hierarchy/drainDetail.png>)供内部对照，最终统一展示验收。
 
 ## 上一批：龙首西支入兴庆末段示意
 
@@ -76,9 +84,9 @@
 东墙只开低位涵口，龙池岸坡局部开口，渠水沿东墙内侧入池，绕开院墙、殿台和沉香亭。
 巡城路交叉处删除旧低路面，补木梁便桥和两侧接坡，不用盖住水面的旧路冒充桥。
 黄渠与龙首共用断面和标高算法，不共享历史路线；浐水取水口、上游、东支及龙池出水尚未绘制。
-[概览](<artifacts/longshou/longshouOverview.png>)、
-[桥下关系](<artifacts/longshou/longshouBridge.png>)、
-[东墙涵道](<artifacts/longshou/longshouCulvert.png>)用于检查真实贯通。
+[概览](<./artifacts/longshou/longshouOverview.png>)、
+[桥下关系](<./artifacts/longshou/longshouBridge.png>)、
+[东墙涵道](<./artifacts/longshou/longshouCulvert.png>)用于检查真实贯通。
 
 ## 上一批：黄渠入曲江末段示意
 
@@ -90,11 +98,11 @@
 **具体渠口、涵洞、宽深、坡降与护岸均为艺术示意，不是遗址实测。**
 当前没有绘制义谷引水口、少陵原上游和曲江外溢支线；766年漕渠扩建仍排除在盛唐场景外。
 未改变田草纹理、原树位、普通坊区或建筑比例。
-详细依据与不确定项见[证据卡](<RESEARCH.md>)。
+详细依据与不确定项见[证据卡](<./docs/RESEARCH.md>)。
 
-[末段全貌](<artifacts/inlet/inletOverview.png>)、
-[入池与墙体关系](<artifacts/inlet/inletDetail.png>)、
-[涵道水面视角](<artifacts/inlet/inletCulvert.png>)用于检验贯通关系。
+[末段全貌](<./artifacts/inlet/inletOverview.png>)、
+[入池与墙体关系](<./artifacts/inlet/inletDetail.png>)、
+[涵道水面视角](<./artifacts/inlet/inletCulvert.png>)用于检验贯通关系。
 正式导航仍从“曲江流饮”进入，标签与简介明确标为末段示意。
 
 ## 上一批：植被近中远互斥替换
@@ -109,9 +117,9 @@
 100% / 85% / 70%渲染比例不影响植被分级，画质和浏览器窗口大小仍影响层级选择。
 实例统计现在包含当前生效的植被实例，因此随机位和档位改变，不再视为固定总数。
 
-[改前鸟瞰](<artifacts/vegetation-before/city.png>)、
-[改后鸟瞰](<artifacts/vegetation/city.png>)、[正俯视](<artifacts/vegetation/plan.png>)、
-[近景](<artifacts/vegetation/craft.png>)用于核验轮廓与密度。
+[改前鸟瞰](<./artifacts/vegetation-before/city.png>)、
+[改后鸟瞰](<./artifacts/vegetation/city.png>)、[正俯视](<./artifacts/vegetation/plan.png>)、
+[近景](<./artifacts/vegetation/craft.png>)用于核验轮廓与密度。
 此阶段仍未完成全程渠线及其余七水，后续按入口、桥位和高程核实再落图。
 
 ## 上一批：花萼楼可替换独立方案
@@ -121,10 +129,10 @@
 窗棂是低成本平面条，不逐根建立独立网格；栏柱落在楼板内，屋盖不切穿上一层墙身。
 花萼从龙池北侧移到西南岸，沉香亭移至东岸并补岸台，移除原南岸重复亭列。
 书摘图是2006年研究方案的再描绘，不是遗址实测；占地、层高、开间和细节仍为艺术推定。
-未把转述的35.3米当定值，也未声称复刻图中全部山花和铺作，详见[证据卡](<RESEARCH.md>)。
+未把转述的35.3米当定值，也未声称复刻图中全部山花和铺作，详见[证据卡](<./docs/RESEARCH.md>)。
 
-[花萼近景](<artifacts/huae/huaeDetail.png>)、[临池视角](<artifacts/huae/huaeShore.png>)、
-[兴庆全景](<artifacts/huae/xingqing.png>)用于核验新组合与岸线关系。
+[花萼近景](<./artifacts/huae/huaeDetail.png>)、[临池视角](<./artifacts/huae/huaeShore.png>)、
+[兴庆全景](<./artifacts/huae/xingqing.png>)用于核验新组合与岸线关系。
 该批没有修改田草效果、普通坊区及建筑比例；当时渠线与植被距离替换尚未完成。
 
 ## 上一批：丹凤门专属门台与门楼
@@ -134,10 +142,10 @@
 南宫墙改为给整个门址让位，北墙入口不随之扩大，避免墙体穿入侧门上部。
 门楼层高、重檐与立面仍是可替换推定层，不宣称已取得原始门楼复原图版。
 
-[门楼近景](<artifacts/danfeng/danfengDetail.png>)与
-[门道地面视角](<artifacts/danfeng/danfengStreet.png>)用于核验洞口和台地衔接。
+[门楼近景](<./artifacts/danfeng/danfengDetail.png>)与
+[门道地面视角](<./artifacts/danfeng/danfengStreet.png>)用于核验洞口和台地衔接。
 该批未改田草、普通坊区和既有建筑比例；当时花萼仅更新依据，现已实施顶部所述独立方案。
-新核查还发现旧图的斜向“龙首渠”可能是明清以后断头渠，详见 [证据卡](<RESEARCH.md>)，
+新核查还发现旧图的斜向“龙首渠”可能是明清以后断头渠，详见 [证据卡](<./docs/RESEARCH.md>)，
 不把这条线直接画入盛唐场景。
 
 ## 上一批：含元与麟德独立组合样板
@@ -153,14 +161,14 @@
 - 丹凤门保持五门道，花萼独立方案见本轮说明。普通坊区及当前田草不改。
 
 这是有资料约束的低多边形游览样板，不是考古实测一比一复原。
-资料读取范围、原报告未取得部分及模型中的推定层见 [证据卡](<RESEARCH.md>)。
+资料读取范围、原报告未取得部分及模型中的推定层见 [证据卡](<./docs/RESEARCH.md>)。
 
 ## 上一阶段：南山北渭骨架与宫苑证据卡
 
 新增“山川形胜”入口（`?view=basin`）：南侧连续终南山、北侧渭水及低缓远塬，
 移除原来无方位的环城随机高山。河岸、山体尺度是压缩示意，不是历史测绘。
 当前只落地南山北渭，没有把其余七水或全程五渠假称已完成。
-八水方位、五渠分期及第一批含元/丹凤/麟德/花萼建筑资料见 [证据卡](<RESEARCH.md>)。
+八水方位、五渠分期及第一批含元/丹凤/麟德/花萼建筑资料见 [证据卡](<./docs/RESEARCH.md>)。
 该阶段只建立资料卡；含元与麟德在顶部所述的新一轮才开始按资料重构。
 
 当前共二十三个机位，十八景仍保留。普通建筑和田草纹理/色域不变；
@@ -176,10 +184,10 @@
 - 城外以低饱和田草条带替代黄色平面；远景烘焙为一张纹理，不逐田创建网格。
 - 御道仍保留浅暖土地属性，横街和坊巷偏灰褐，没有把全部道路涂成绿地。
 
-[白昼鸟瞰](<artifacts/ground-after/city.png>)、
-[正俯视](<artifacts/ground-after/plan.png>)和
-[宫苑](<artifacts/ground-after/palace.png>)用于本轮验收。
-对照基线保留在 [改前鸟瞰](<artifacts/palette-after/city.png>)。
+[白昼鸟瞰](<./artifacts/ground-after/city.png>)、
+[正俯视](<./artifacts/ground-after/plan.png>)和
+[宫苑](<./artifacts/ground-after/palace.png>)用于本轮验收。
+对照基线保留在 [改前鸟瞰](<./artifacts/palette-after/city.png>)。
 田圃与宫苑林地覆盖是游览设计，不是历史土地利用复原；水系与重点建筑考证仍待后续阶段。
 
 ## 已完成：色彩与建筑比例样板
@@ -256,16 +264,16 @@ pnpm --filter viewer preview --port 4174
 若只验收鸟瞰和标注，构建后可让 Playwright 直接读取 `viewer/dist/`，无需启动服务：
 
 ```sh
-AERIAL_DIST=1 LABELS=1 VIEWS=northwest,northeast,taiji,imperial,hanyuanDetail,xingqing node viewer/tests/aerial.mjs
+AERIAL_DIST=1 LABELS=1 VIEWS=northwest,northeast,taiji,imperial,hanyuanDetail,xingqing node viewer/tests/browser/aerial.mjs
 ```
 
 皇城与民居的尺度对照用 `imperialContext`，官署前庭和园庭近景用 `imperialCourt`。
 
 ## 操作与样板入口
 
-在代码里复用建筑、道路或山水模型时，见[模型工厂索引](模型工厂索引.md)，可按对象查源码、调用方式和预览入口。
+在代码里复用建筑、道路或山水模型时，见[模型工厂索引](./docs/模型工厂索引.md)，可按对象查源码、调用方式和预览入口。
 
-**外部场景配置**：[`config/scenes.json`](config/scenes.json) 是唯一纳入 Git 的场景清单。
+**外部场景配置**：[`config/scenes.json`](./config/scenes.json) 是唯一纳入 Git 的场景清单。
 每条记录填写实际的 `sceneUrl` 与可选的 `videoUrl`，不要求资源改名或搬迁。
 完整 HTTP(S) 地址直接使用；相对地址按 `ASSET_BASE_URL` 解析。
 从仓库根目录运行 `cp viewer/.env.example viewer/.env`，再修改不入库的 `viewer/.env`。
@@ -307,7 +315,7 @@ pnpm prepare:scene
 已有输出会明确跳过；遇到不支持的文件会继续处理其他文件，最后返回失败状态并列出失败项。
 也可用 `--input` 和 `--output` 指定另一对目录或处理单个 HTML。发布时只上传需要的发布版 HTML，
 视频使用原文件或已有地址。
-启动开发服务器后，可从仓库根目录运行 `pnpm --filter viewer exec node tests/jianfusi-browser.mjs`
+启动开发服务器后，可从仓库根目录运行 `pnpm --filter viewer exec node tests/browser/jianfusi-browser.mjs`
 用真实资产验证塔身点击、视频播放、完整模型交接和返回长安。
 
 资源服务器须允许 Viewer 嵌入庭院页面（如设置了 `Content-Security-Policy: frame-ancestors`
@@ -331,50 +339,20 @@ pnpm prepare:scene
 这是展示动线，不是人口或流量复原；不会阻挡地面游览。可在设置中关闭，或使用 `activity=0`。
 系统偏好减少动态效果时默认关闭。
 
-从空场景设计唐代建筑群的疏密、量感与瓦色分布，见[唐代建筑群视觉建模指南](唐代建筑群视觉建模指南.md)；
-大明宫与太极宫的实际试验见[宫殿群构建复盘](宫殿群构建复盘.md)。
-当前样板阶段的目标、建模与摆放分工、视觉标准和验收方式，见[建筑样板工作说明](建筑样板工作说明.md)。
+从空场景设计唐代建筑群的疏密、量感与瓦色分布，见[唐代建筑群视觉建模指南](./docs/唐代建筑群视觉建模指南.md)；
+大明宫与太极宫的实际试验见[宫殿群构建复盘](./docs/宫殿群构建复盘.md)。
+当前样板阶段的适用范围、分工、视觉取舍和验收方式，见[模型工厂与建筑样板手册](./docs/模型工厂制作手册.md)。
 
-**山水环境**：在[三维样板页](./house-study.html)点击「山水环境」，默认打开[成品园林](./house-study.html?view=landscape)。同尺度比较 5 款不同布局的完整园林，或点开单园俯视看游线。[成品工厂](src/world/garden-factory.ts)一次返回包含地块、假山、湖池、植栽和游径的整组模型；不替换主城现有场景。
-
-**树木花草**：在「山水环境」内切换至[树木花草](./house-study.html?view=vegetation)。同尺度比较[树木工厂](src/world/vegetation/plant-factory.ts)生成的 16 种乔木、花树和灌丛，可按类别筛选，点选任一种近看三款变体，也可查看全部形态沿曲径成组的效果。样板不更换主城或平康坊植被。
-
-**湖池水体**：在「山水环境」内切换至[湖池水体](./house-study.html?view=water)。可同尺度比较 10 种湖池，包括八角石池、长条镜池、月牙湾、浅滩湿地和双岛湖，也可单独斜看或正俯视看岸线。[水体工厂](src/world/water-body-factory.ts)可独立指定岸地占地宽、深及水面落差；样板不替换主城现有水体。
-
-**成品街渠**：在「山水环境」内打开[成品街渠](./house-study.html?view=canals)，可对照窄巷浅沟、坊边土渠、宽街石渠、街角转渠与路口盖渠。[街渠工厂](src/world/street-canal-factory.ts)整段生成路面、渠岸、连续水面和过渠设施，支持调整渠线长度、道路宽度、过渠点和植栽密度。`buildStreetCanal()` 返回 `{ group, plan }`；平地模型以 `y=0` 为地面，可按 `plan.footprint` 给宿主地面留洞，直段沿 `+Z`，弯段转向 `−X`。这些是展示样板，未替换主城街道。
+**样板目录**：建筑、山水、街渠与官署样板的预览、尺寸、依据和展示假设，已集中到[样板目录](./docs/样板目录.md)。工厂源码、接口和设计卡状态见[模型工厂索引](./docs/模型工厂索引.md)。
 
 **太极宫默认预览**：普通预览采用小院分组、青灰瓦、压低加宽的重檐和主殿暖棕红强调色。
 用 `?view=taiji` 看远景，或用 `?view=taijiNear` 看前庭近鸟瞰，不必加实验参数。
 
-**三开间民房视觉样板**：启动 viewer 后打开 [`/house-study.html`](./house-study.html)。「全城轻量版」是 [`buildHouseStudy()`](src/studies/house/model.ts) 的默认样式：保留真实出檐和低对比瓦筋贴图，墙身只用整面色块，不画门窗或柱；台基简化为一整块加一级踏步，每栋共 182 个三角形。「上一版」保留门窗、独立实体柱和檐下椽头，单栋还保留实体瓦筋。「24 栋斜俯视」「24 栋街巷」可在同一机位和灯光下对照。24 栋排布是测试场景，未替换主城建筑。
+**建筑与台基样板**：三开间民房、六种住宅单体、十种住宅院落、宫殿、补充轮廓、开敞建筑、商业与娱乐建筑、官署和台基对照的入口、尺寸与依据，见[样板目录 § 建筑样板](./docs/样板目录.md#建筑样板)。常用直达：[民房](./house-study.html?view=buildings)、[住宅院落](./house-study.html?view=houseCourts)、[宫殿](./house-study.html?view=palaceBuildings)、[商业](./house-study.html?view=commerce)、[官署](./house-study.html?view=government)、[台基](./house-study.html?view=plinths)。这些均为样板，未替换主城对象。
 
-**住宅与宅第**：[六种住宅单体同尺度并排](./house-study.html?view=buildings)，可分别近看低檐小屋、普通民居、宽裕宅院正屋、官宅正堂、贵族宅第正堂和两层院楼。正屋的小披檐、官宅的中段前廊和贵族正堂的通面深廊是不同形制；贵族正堂仍为单层、单檐，不用宫殿配色。两层院楼是另一种形制，不代表更高等级。[三套院落](./house-study.html?view=houseCourts)同尺度对照一进普通小院、两进宽裕宅院和三进贵族宅第；宅院的正堂、厢房、连廊、侧亭和后楼随院落一起看。[巷口平视](./house-study.html?view=houseLane)看这三套住宅从街边门屋到后排高檐的层次。盛唐[莫高窟第 172 窟](https://www.e-dunhuang.com/cave/10.0001/0001.0001.0172)可作单檐两层楼阁的形制参考；住宅规格、院落布局和楼层分配都是展示假设，不是唐代官阶定制，未替换主城建筑。
+**台基选型**：五档台基和双、三踏道的具体尺寸、构件关系与证据边界，见[样板目录 § 台基](./docs/样板目录.md#台基)。
 
-**宫殿独立对照**：[宫殿样板](./house-study.html?view=palaceBuildings)保留宫殿配殿与主殿，不再与民房同列。[整屋装配](src/world/architecture/prototypes/building-family.ts)仍复用墙、屋盖、台基工厂。`planBuilding()` 和 `buildBuilding()` 接收明确的种类，可用米制尺寸覆盖墙身宽、深、高、台高和屋面起坡；改尺寸不换形制。主殿重檐是所选形制，不代表更多装饰或更高细节档。以上均为视觉样板，未替换全城对象。
-
-**补充轮廓与同规格变化**：[礼仪堂、横长廊屋、攒尖小阁、歇山高阁](./house-study.html?view=moreBuildings)独立展示。[同规格变化](./house-study.html?view=variations)固定机位对比五栋普通民房。调用时可传稳定 `objectId`（规划第三参、装配第四参），从三档屋面起坡（−5%、0、+5%）和五档墙色线性明度（0.92–1.08 倍）中选取；不动占地、踏道、墙身或朝向。同档复用几何和材质；未传编号则不扰动。
-
-**五种开敞建筑**：[横向并排](./house-study.html?view=openBuildings)对比窄直廊、宽直廊、四柱方亭、六柱长亭和三开间敞厅。[开敞装配](src/world/architecture/prototypes/open-buildings.ts)复用屋盖与台基；柱跨之间无遮挡，木柱在单栋内实例化。可独立指定柱心面宽、进深、柱下净高和屋盖起坡；规格不随尺寸自动切换，现阶段不含转角或檐下装饰。均为视觉样板，未放入主城。
-
-**九种商业与娱乐建筑**：[基本五种](./house-study.html?view=commerce)对比窄面小铺、通面连铺、前铺后院、开敞市棚及带二层挑廊的宴饮乐坊；[特色四种](./house-study.html?view=commerceSpecial)是青旗酒铺、彩缬铺、煎茶铺和庭院听乐堂。[商业短街](./house-study.html?view=commerceStreet)保留一栋灰瓦土墙民房作对照；[侧立面](./house-study.html?view=commerceSides)看墙身与檐口，[听乐堂近看](./house-study.html?view=commerceCourt)看进院通道和后敞厅。[商业装配](src/world/architecture/prototypes/commerce.ts)复用屋盖，墙身四面同色，瓦面和瓦口保留陶灰，檐底保留素木褐。酒旗、染布、帘子用同一套轻量网格，每栋有织物的样板只增加一批布面。均未放入主城。
-
-**线索与边界**：白居易[《杭州春望》](https://zh.wikisource.org/wiki/杭州春望)的「青旗沽酒趁梨花」是中唐杭州的酒旗线索，不能直接当作天宝长安街景；[《封氏闻见记·饮茶》](https://zh.wikisource.org/wiki/封氏聞見記/卷六#飲茶)记「城市多开店铺，煎茶卖之」；晚唐长安[《北里志·王团儿》](https://zh.wikisource.org/wiki/北里志#王團兒)和[《海论三曲中事》](https://zh.wikisource.org/wiki/北里志#海論三曲中事)分别有「宣阳彩缬铺」「小堂垂帘」的线索。染布挂法、色值、茶席、挑廊及听乐堂院落都是展示假设，不是天宝平康坊史实或唐代定式。
-
-**商业用色依据**：[西市考古](../reconstructions/changan-tianbao/handbook/sources.md#s13)支持临街铺肆与砖瓦的存在，但不能据此复原店铺侧墙及檐口原色；[布政坊瓦件与南禅寺类比](../reconstructions/changan-tianbao/handbook/detail.md#roof)支持使用陶瓦表现，现存佛殿不等于长安商铺。[夯土、局部白灰和单色木作](../reconstructions/changan-tianbao/handbook/decoration.md)是材料参考，盛唐[敦煌 217、172 窟图像](../reconstructions/changan-tianbao/handbook/sources.md#s05)只能类比素壁与有色木构的对照，不能据此把青绿釉瓦或成套彩画配给市肆。墙面抹灰的位置、色值和各类屋面的冷暖差别均为展示假设。
-
-**台基工厂**：[`plinth-factory.ts`](src/world/architecture/components/plinth-factory.ts) 把台基和踏步当作一个构件。外部明确传 `type` 与台身 `width`、`depth`、`height`（米）；尺寸只缩放形体，不替调用方换类型或改踏步数。`planPlinth()` 返回踏道宽度、向入口侧的外伸和总占地；`getPlinthGeometry()` 返回同类型、同尺寸、同细节的共享几何。台身水平居中，底面落在 `y=0`，踏道朝 `+Z`。暖灰色的明度变化仍由稳定对象编号决定。打开 [`/house-study.html?view=plinths`](./house-study.html?view=plinths) 可并排比较五个预设。图中的一至五档是按建筑用途逐级选样的展示建议，不是官品对照表；尚未接入主城的选型逻辑。
-
-| 展示档 | 参照与表现 |
-| --- | --- |
-| 低台 `low` | 素面台身、中央窄踏道、一级外踏步。普通宅屋的完整台基和踏步级数缺乏直接证据。 |
-| 包边台 `faced` | 台口压边、中央较宽踏道、三级外踏步；西明寺夯土台基及包砖只作参照。 |
-| 殿台 `terrace` | 台口和台脚两层、中央宽踏道、五级外踏步；用来表现殿台的体量，不替代含元殿等遗址的专用阶道或坡道。 |
-| 双踏道殿台 `terrace-paired` | 同一座殿台的前沿左右各设一道等宽五级踏道，中央留空。 |
-| 三踏道殿台 `terrace-triple` | 同一座殿台前沿设三道互不相连的五级踏道；中道宽，两侧窄。 |
-
-外踏步级数不包含最高处的台面。[殿台多踏道对照](./house-study.html?view=palacePlinths)保留 18 米宽的单踏道台身作参照，双、三踏道均用 24 米宽台身查看踏道净距，进深均为 10 米。踏道数量不代表等级，也不限制台高。各踏道共用台身，`planPlinth()` 返回每道的横向中心与宽度。这些布局是展示预设，不是唐代规制。见[台基与地面依据](../reconstructions/changan-tianbao/handbook/detail.md#platform)和[现存唐构实例](../reconstructions/changan-tianbao/handbook/tang-buildings.md)。
-
-**平康坊千户试点（独立页）**：启动 viewer 后打开 [`/pingkang.html`](./pingkang.html)，可切换用地与户数、色块鸟瞰、南门以东；清册按片区汇总，平面可检索 `H0001`（住户）或 `Y001`（院落），并检查从户门到共用院门、支巷的路径。用地、院落和三维民居共用 `src/pingkang-pilot/plan.ts` 的同一份米制布局。1,000 户为试点容量，不是平康坊历史户籍；尺寸、门街和寺宅方位沿用[平康坊试绘资料](../reconstructions/changan-tianbao/pingkang/README.md)，分户和建筑色块均为展示假设。该页随 viewer 构建和打包，不替换全城的街巷样板。
+**平康坊千户试点（独立页）**：启动 viewer 后打开 [`/pingkang.html`](./pingkang.html)，可切换用地与户数、色块鸟瞰、南门以东；清册按片区汇总，平面可检索 `H0001`（住户）或 `Y001`（院落），并检查从户门到共用院门、支巷的路径。用地、院落和三维民居共用 `src/apps/pingkang/plan.ts` 的同一份米制布局。1,000 户为试点容量，不是平康坊历史户籍；尺寸、门街和寺宅方位沿用[平康坊试绘资料](../reconstructions/changan-tianbao/pingkang/README.md)，分户和建筑色块均为展示假设。该页随 viewer 构建和打包，不替换全城的街巷样板。
 
 **平康坊街巷样板（天宝九载参照）**：用 `?view=pingkang&hour=golden` 看全坊，`view=pingkangGate`
 看南门，`view=pingkangLane` 看入坊东转后的民居街。民居街可用同一机位和时辰，
@@ -456,45 +434,45 @@ eastMarket / pagoda / xiaoyanta / qinglong / temple / wardGate / lane / lake / j
 
 ## 源码
 
-- `src/world/layout.ts`：坊位、随机种子、机位与地标。
-- `src/world/districts.ts`：坊名表、空间类型与重点坊意象；西南六坊的相对位置见[考证记录](RESEARCH.md#外郭城西南角六坊的相对位置)。
-- `src/world/northern-layout.ts`：太极宫、皇城与外郭北垣的衔接，丹凤门大街、西北与东北坊序；见[考证记录](RESEARCH.md#外郭城北部宫墙与坊序)。北部坊块在小地图上仅作标示。
-- `src/world/architecture.ts`：共享屋顶、建筑与阁楼原型。
-- [appearance.ts](<src/world/appearance.ts>)：全城比例、街区色组、两档屋坡与共享几何缓存。
-- [resolution.ts](<src/render/resolution.ts>)：独立渲染比例和缓冲尺寸计算。
-- [vegetation.ts](<src/render/vegetation.ts>)：近中远互斥植被、共享实例与树冠裁切纹理。
-- [city.ts](src/world/city.ts)：城市装配、坊墙、雁塔与日夜门扇。
-- [ward-composition.ts](src/world/ward-composition.ts)：不等宅地、巷道、院落与净空规划。
-- [markets.ts](src/world/markets.ts)：完整两市井字街、九区铺栈与水渠。
-- [imperial-city.ts](src/world/imperial-city.ts)：太极宫的正殿前庭、皇城署院及北部街坊。
-- [terrain.ts](src/world/terrain.ts)：连续原坡和顺坡道路。
-- [geography.ts](<src/world/geography.ts>)：八水方位、五渠分期和来源索引。
-- [channel-geometry.ts](<src/world/channel-geometry.ts>)：共享水位、可变宽深断面及城墙涵口裁分。
-- [channel-profiles.ts](<src/world/channel-profiles.ts>)：主渠、支渠、细沟的艺术显示尺度。
-- [western-channels.ts](<src/world/western-channels.ts>)：永安、清明街段及十八处过街接坡。
-- [avenue-drains.ts](<src/world/avenue-drains.ts>)：随原坡分区排水的街侧细沟。
-- [longshou-inlet.ts](<src/world/longshou-inlet.ts>)：龙首西支入池、东墙涵口与巡城便桥。
-- [qujiang-inlet.ts](<src/world/qujiang-inlet.ts>)：黄渠末段、单调水位、岸口与低位涵道示意。
-- [regional-landscape.ts](<src/world/regional-landscape.ts>)：南山、北塬及连续渭水几何。
-- [ground-cover.ts](<src/world/ground-cover.ts>)：坊区净空约束下的连续地表绿地。
-- [land-colors.ts](<src/world/land-colors.ts>)：地形与远景共用的土地覆盖色域。
-- [water-layout.ts](src/world/water-layout.ts)：实际曲江岸线与植被避水判定。
-- [waterscape.ts](src/world/waterscape.ts)：曲岸采样、湖面、岸坡和异形堆山。
-- [city-landscape.ts](src/world/city-landscape.ts)：曲江及临水园景。
-- [royal-architecture.ts](src/world/royal-architecture.ts)：含元主体、副阶柱网与环形重檐。
-- [palace-approach.ts](src/world/palace-approach.ts)：含元两侧盘道、阙楼与飞廊。
-- [danfeng-gate.ts](src/world/danfeng-gate.ts)：六墩五门道与专属檐廊门楼。
-- [huae-complex.ts](<src/world/huae-complex.ts>)：连续两层长翼与偏置三层主楼。
-- [linde-complex.ts](src/world/linde-complex.ts)：麟德三殿、四亭楼与共台回廊组合。
-- [mingde-gate.ts](<src/world/mingde-gate.ts>)：明德门五条门道与共享专属门楼。
-- [temple-pagodas.ts](<src/world/temple-pagodas.ts>)：七层楼阁塔与十五层密檐塔的收分构造。
-- `src/world/palaces.ts`：大明宫、太液池与兴庆宫组合。
-- `src/world/street-scenes.ts`：横街、驼队、坊门与井架。
-- `src/world/landmark-kit.ts`：地标共享批次组合约束。
+- `src/world/layout/layout.ts`：坊位、随机种子、机位与地标。
+- `src/world/wards/districts.ts`：坊名表、空间类型与重点坊意象；西南六坊的相对位置见[考证记录](./docs/RESEARCH.md#外郭城西南角六坊的相对位置)。
+- `src/world/layout/northern-layout.ts`：太极宫、皇城与外郭北垣的衔接，丹凤门大街、西北与东北坊序；见[考证记录](./docs/RESEARCH.md#外郭城北部宫墙与坊序)。北部坊块在小地图上仅作标示。
+- `src/world/architecture/core.ts`：共享屋顶、建筑与阁楼原型。
+- [appearance.ts](<./src/world/architecture/appearance.ts>)：全城比例、街区色组、两档屋坡与共享几何缓存。
+- [resolution.ts](<./src/render/resolution.ts>)：独立渲染比例和缓冲尺寸计算。
+- [vegetation.ts](<./src/render/vegetation.ts>)：近中远互斥植被、共享实例与树冠裁切纹理。
+- [city.ts](./src/world/city/city.ts)：城市装配、坊墙、雁塔与日夜门扇。
+- [ward-composition.ts](./src/world/wards/ward-composition.ts)：不等宅地、巷道、院落与净空规划。
+- [markets.ts](./src/world/city/markets.ts)：完整两市井字街、九区铺栈与水渠。
+- [imperial-city.ts](./src/world/city/imperial-city.ts)：太极宫的正殿前庭、皇城署院及北部街坊。
+- [terrain.ts](./src/world/landscape/terrain.ts)：连续原坡和顺坡道路。
+- [geography.ts](<./src/world/landscape/geography.ts>)：八水方位、五渠分期和来源索引。
+- [channel-geometry.ts](<./src/world/water/channel-geometry.ts>)：共享水位、可变宽深断面及城墙涵口裁分。
+- [channel-profiles.ts](<./src/world/water/channel-profiles.ts>)：主渠、支渠、细沟的艺术显示尺度。
+- [western-channels.ts](<./src/world/water/western-channels.ts>)：永安、清明街段及十八处过街接坡。
+- [avenue-drains.ts](<./src/world/water/avenue-drains.ts>)：随原坡分区排水的街侧细沟。
+- [longshou-inlet.ts](<./src/world/water/longshou-inlet.ts>)：龙首西支入池、东墙涵口与巡城便桥。
+- [qujiang-inlet.ts](<./src/world/water/qujiang-inlet.ts>)：黄渠末段、单调水位、岸口与低位涵道示意。
+- [regional-landscape.ts](<./src/world/landscape/regional-landscape.ts>)：南山、北塬及连续渭水几何。
+- [ground-cover.ts](<./src/world/wards/ground-cover.ts>)：坊区净空约束下的连续地表绿地。
+- [land-colors.ts](<./src/world/landscape/land-colors.ts>)：地形与远景共用的土地覆盖色域。
+- [water-layout.ts](./src/world/water/water-layout.ts)：实际曲江岸线与植被避水判定。
+- [waterscape.ts](./src/world/water/waterscape.ts)：曲岸采样、湖面、岸坡和异形堆山。
+- [city-landscape.ts](./src/world/landscape/city-landscape.ts)：曲江及临水园景。
+- [royal-architecture.ts](./src/world/architecture/prototypes/royal.ts)：含元主体、副阶柱网与环形重檐。
+- [palace-approach.ts](./src/world/landmarks/palace-approach.ts)：含元两侧盘道、阙楼与飞廊。
+- [danfeng-gate.ts](./src/world/landmarks/danfeng-gate.ts)：六墩五门道与专属檐廊门楼。
+- [huae-complex.ts](<./src/world/landmarks/huae-complex.ts>)：连续两层长翼与偏置三层主楼。
+- [linde-complex.ts](./src/world/landmarks/linde-complex.ts)：麟德三殿、四亭楼与共台回廊组合。
+- [mingde-gate.ts](<./src/world/landmarks/mingde-gate.ts>)：明德门五条门道与共享专属门楼。
+- [temple-pagodas.ts](<./src/world/landmarks/temple-pagodas.ts>)：七层楼阁塔与十五层密檐塔的收分构造。
+- `src/world/city/palaces.ts`：大明宫、太液池与兴庆宫组合。
+- `src/world/city/street-scenes.ts`：横街、驼队、坊门与井架。
+- `src/world/landmarks/landmark-kit.ts`：地标共享批次组合约束。
 - `src/render/batches.ts`：空间批次和近景剔除。
 - `src/render/materials.ts`：本地程序纹理、门窗图集与共享材质。
 - `src/render/environment.ts`：天空、日光、雾与缓存阴影。
-- `src/main.ts`：按需绘制、相机与界面交互。
+- `src/apps/city/main.ts`：按需绘制、相机与界面交互。
 
 ## 测试
 
@@ -504,7 +482,7 @@ pnpm --filter viewer build
 ```
 
 浏览器回归另需 Playwright 的 Chromium。首次运行先执行 `pnpm --filter viewer exec playwright install chromium`，
-启动开发服务器后，在另一个终端从仓库根目录执行 `pnpm --filter viewer exec node tests/browser.mjs`。
+启动开发服务器后，在另一个终端从仓库根目录执行 `pnpm --filter viewer exec node tests/browser/browser.mjs`。
 `CHROMIUM_PATH` 可指定已有浏览器，`BASE_URL` 可指定服务器地址（默认端口 5174）。
 `VIEWS=city,craft,manor,temple` 选择截图机位，`OUTPUT=../artifacts/rework/` 隔离返工截图。
 单元测试验证布局、屋顶边界/法线/UV、几何预算、阁楼挑檐、坊区性格与相机数据。
@@ -532,8 +510,8 @@ pnpm --filter viewer build
 包含视锥及植被滞回变化，不能把增加渠道说成没有成本。西部两渠及接坡原始几何预算小于5500面。
 主脚本680.66 kB，gzip190.67 kB；超过500 kB的分包提示保留。
 SwiftShader软件GPU不能作为实体显卡帧率；本轮不是十八景全场景最终重测。
-完整报告：[标准档](<artifacts/channel-hierarchy-ui/browser-report.json>)、
-[精致档](<artifacts/channel-hierarchy-high/browser-report.json>)。
+完整报告：[标准档](<./artifacts/channel-hierarchy-ui/browser-report.json>)、
+[精致档](<./artifacts/channel-hierarchy-high/browser-report.json>)。
 
 ### 上一批龙首末段验证记录
 
@@ -542,8 +520,8 @@ SwiftShader软件GPU不能作为实体显卡帧率；本轮不是十八景全场
 精致1280×720兴庆394 / 582439、357 / 521363。共享批次822，GPU几何115—116。
 主脚本676.46 kB，gzip189.11 kB。便桥下实际没有旧路三角形且存在木桥面，
 没有将水下旧道路隐藏后冒充真实过水空间。浐水本河和全程水系并未补齐。
-报告：[标准档](<artifacts/longshou-ui/browser-report.json>)、
-[精致档](<artifacts/longshou-high/browser-report.json>)。
+报告：[标准档](<./artifacts/longshou-ui/browser-report.json>)、
+[精致档](<./artifacts/longshou-high/browser-report.json>)。
 
 ### 上一批黄渠末段验证记录
 
@@ -569,8 +547,8 @@ SwiftShader软件GPU不能作为实体显卡帧率；本轮不是十八景全场
 不将差额直接当作渠道原始几何预算。原877株树保留，普通建筑、田草纹理和色域未改。
 主脚本673.92 kB（gzip188.20 kB），500 kB分包提示仍存在。
 测试GPU为SwiftShader，实体显卡帧率未测；高档后处理与阴影成本另计。
-完整报告：[标准档](<artifacts/inlet-ui/browser-report.json>)、
-[精致档](<artifacts/inlet-high/browser-report.json>)。
+完整报告：[标准档](<./artifacts/inlet-ui/browser-report.json>)、
+[精致档](<./artifacts/inlet-high/browser-report.json>)。
 
 ### 上一批植被分级验证记录
 
@@ -593,8 +571,8 @@ SwiftShader软件GPU不能作为实体显卡帧率；本轮不是十八景全场
 新增一张树冠纹理，标准档共10张、精致档18张；GPU几何108—109，常驻批次813。
 主脚本670.77 kB（gzip186.78 kB），500 kB分包提示仍存在。
 测试GPU为SwiftShader，不能据此宣称实体显卡帧率提升；透明裁切仍有片元成本。
-完整报告：[标准档](<artifacts/vegetation-ui/browser-report.json>)、
-[精致档](<artifacts/vegetation-high/browser-report.json>)。
+完整报告：[标准档](<./artifacts/vegetation-ui/browser-report.json>)、
+[精致档](<./artifacts/vegetation-high/browser-report.json>)。
 
 ### 上一批花萼独立方案验证记录
 
@@ -614,8 +592,8 @@ SwiftShader软件GPU不能作为实体显卡帧率；本轮不是十八景全场
 标准档几何106—107、纹理9；精致档17纹理。静态实例17388、批次827。
 相对丹凤阶段全城缓存帧增加1次调用、4670三角面，并非细化免费；无新增纹理和逐构件Mesh。
 软件SwiftShader不能当实体显卡FPS；主脚本667.00 kB（gzip185.43 kB），500 kB分包提示仍存在。
-完整报告：[标准档](<artifacts/huae-ui/browser-report.json>)、
-[精致档](<artifacts/huae-high/browser-report.json>)。
+完整报告：[标准档](<./artifacts/huae-ui/browser-report.json>)、
+[精致档](<./artifacts/huae-high/browser-report.json>)。
 
 ### 上一批丹凤门验证记录
 
@@ -635,7 +613,7 @@ SwiftShader软件GPU不能作为实体显卡帧率；本轮不是十八景全场
 几何100—101、实例17427、批次830。新门楼仍采用已有材质和实例批次，非逐柱建Mesh。
 测试为 SwiftShader 软件 GPU，不把帧率计数当实体显卡性能结论。
 构建主脚本664.42 kB（gzip184.52 kB），超过500 kB的分包提示仍存在。
-[本轮报告](<artifacts/danfeng-ui/browser-report.json>)保留完整成本与交互结果。
+[本轮报告](<./artifacts/danfeng-ui/browser-report.json>)保留完整成本与交互结果。
 
 ### 上一批宫苑独立组合验证记录
 
@@ -659,10 +637,10 @@ SwiftShader软件GPU不能作为实体显卡帧率；本轮不是十八景全场
 主脚本 662.31 kB（gzip 183.83 kB），500 kB 分包提示仍存在。
 测试设备为 SwiftShader 软件 GPU，不据此宣称真实显卡 FPS 或保证所有设备流畅。
 
-查看 [含元近景](<artifacts/royal-study/hanyuanDetail.png>)、
-[麟德近景](<artifacts/royal-study/lindeDetail.png>)、
-[全城鸟瞰](<artifacts/royal-study/city.png>)及
-[标准档报告](<artifacts/royal-ui/browser-report.json>)。
+查看 [含元近景](<./artifacts/royal-study/hanyuanDetail.png>)、
+[麟德近景](<./artifacts/royal-study/lindeDetail.png>)、
+[全城鸟瞰](<./artifacts/royal-study/city.png>)及
+[标准档报告](<./artifacts/royal-ui/browser-report.json>)。
 原地表田草按用户要求保持不变；当前仅完成两处独立组合，其他景点与植被分级仍待推进。
 
 ### 上轮山水骨架验证记录
@@ -683,8 +661,8 @@ SwiftShader软件GPU不能作为实体显卡帧率；本轮不是十八景全场
 本次为 SwiftShader 软件 GPU，不据此承诺实体显卡帧率。
 主脚本 659.12 kB（gzip 182.44 kB），超过 500 kB 的分包提示仍存在。
 
-[山川鸟瞰](<artifacts/geography/basin.png>)展示南山、城郭和北渭的相对关系；
-[浏览器报告](<artifacts/geography-ui/browser-report.json>)记录完整成本与交互结果。
+[山川鸟瞰](<./artifacts/geography/basin.png>)展示南山、城郭和北渭的相对关系；
+[浏览器报告](<./artifacts/geography-ui/browser-report.json>)记录完整成本与交互结果。
 当前河岸仅为方向示意，城内渠道与另外七水尚未绘制；重点建筑独立重建和植被分级尚待实施。
 
 ### 上一轮地表样板验证记录
@@ -705,8 +683,8 @@ SwiftShader软件GPU不能作为实体显卡帧率；本轮不是十八景全场
 城外田草只增加一张 512×512 纹理，没有逐田网格。正常静止仍不重绘或刷新阴影。
 主脚本 657.21 kB（gzip 181.44 kB），大包提示仍保留。实体显卡 FPS 尚未实测。
 远景田草是粗粒度表现，近城地形与远景图之间仍能看出分辨率差异，不宣称已完成精细环境。
-完整结果见 [地表浏览器报告](<artifacts/ground-ui/browser-report.json>)；
-[金色鸟瞰](<artifacts/ground-golden/city.png>)保留暖光但不再整片黄色。
+完整结果见 [地表浏览器报告](<./artifacts/ground-ui/browser-report.json>)；
+[金色鸟瞰](<./artifacts/ground-golden/city.png>)保留暖光但不再整片黄色。
 
 ### 上一轮色彩比例验证
 
@@ -743,6 +721,6 @@ SwiftShader软件GPU不能作为实体显卡帧率；本轮不是十八景全场
 - 本工作区原项目 `changan-voxel-city`：参考坊表、布局家族及经典景观，不沿用体素引擎。
 - 唐式木构资料：https://www.tup.tsinghua.edu.cn/upload/books/yz/072223-01.pdf
 - 城市轴线资料：https://www.tup.tsinghua.edu.cn/upload/books/yz/049086-01.pdf
-- Three.js：MIT；本地 [Noto Serif SC](https://github.com/google/fonts/tree/5026800714d07231937d92eb4cceabf06e05d74e/ofl/notoserifsc) 字体子集（400–600 字重，用于标题、题记和地图地标）：SIL OFL 1.1，见 [`src/assets/fonts/OFL.txt`](src/assets/fonts/OFL.txt)。按钮、帮助和状态提示优先使用系统无衬线字体。
+- Three.js：MIT；本地 [Noto Serif SC](https://github.com/google/fonts/tree/5026800714d07231937d92eb4cceabf06e05d74e/ofl/notoserifsc) 字体子集（400–600 字重，用于标题、题记和地图地标）：SIL OFL 1.1，见 [`src/assets/fonts/OFL.txt`](./src/assets/fonts/OFL.txt)。按钮、帮助和状态提示优先使用系统无衬线字体。
 
 未复制参考站城市模型或贴图；字体本地提供，其他图形均由程序生成，无运行时远程素材请求。

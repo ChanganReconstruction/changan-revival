@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { parseArgs, parseEnv } from "node:util";
-import { resolveSceneAssets } from "../src/scene-assets.ts";
+import { resolveSceneAssets } from "../src/apps/city/scene-assets.ts";
 
 const { values } = parseArgs({
     options: {

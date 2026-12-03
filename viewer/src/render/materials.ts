@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { random } from '../world/layout';
+import { random } from '../world/layout/layout';
 import { damingTexture } from './daming-textures';
 import { hanyuanDressedStone, hanyuanPaint, hanyuanSlabs } from './hanyuan-finishes';
 

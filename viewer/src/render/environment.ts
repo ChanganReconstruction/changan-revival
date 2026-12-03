@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { mountainGeometry, weiRiverGeometry } from '../world/regional-landscape.ts';
+import { mountainGeometry, weiRiverGeometry } from '../world/landscape/regional-landscape.ts';
 import type { Materials } from './materials';
-import { groundColorAt } from '../world/land-colors.ts';
+import { groundColorAt } from '../world/landscape/land-colors.ts';
 import { damingLightWeight } from './palace-light.ts';
-import { TAIJI } from '../world/northern-layout.ts';
+import { TAIJI } from '../world/layout/northern-layout.ts';
 
 function countrysideMap(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');

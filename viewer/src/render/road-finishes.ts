@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ROAD_UV_METRES } from "../world/road-factory.ts";
+import { ROAD_UV_METRES } from "../world/factories/road-factory.ts";
 
 export type RoadFinish =
     | { kind: "earth"; color?: THREE.ColorRepresentation }

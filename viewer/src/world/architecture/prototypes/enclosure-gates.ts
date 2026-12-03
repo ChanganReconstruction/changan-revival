@@ -192,8 +192,12 @@ export function buildEstateGatehouse(dimensions: Parameters<typeof planEstateGat
 }
 
 // The raised post heads are a visual interpretation; their Tang form is not specified by the regulations.
+export function planWutouGate(dimensions: Partial<GateDimensions> = {}) {
+    return plan(wutou, dimensions, "frame");
+}
+
 export function buildWutouGate(dimensions: Partial<GateDimensions> = {}) {
-    const { clearWidth, clearHeight, depth, jamb, lintel, joins } = plan(wutou, dimensions, "frame");
+    const { clearWidth, clearHeight, depth, jamb, lintel, joins } = planWutouGate(dimensions);
     const gate = new THREE.Group();
     gate.name = "乌头门";
     const beamTop = clearHeight + lintel;
