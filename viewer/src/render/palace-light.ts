@@ -1,5 +1,5 @@
 import { MathUtils } from 'three';
-import { DAMING_WALL } from '../world/northern-layout.ts';
+import { DAMING_WALL } from '../world/layout/northern-layout.ts';
 
 // Blend the display lighting in only around the palace and fade it out at city scale.
 export function damingLightWeight(x: number, z: number, distance: number) {

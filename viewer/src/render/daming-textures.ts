@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { random } from '../world/layout';
+import { random } from '../world/layout/layout';
 
 type Surface = 'flagstone' | 'brick' | 'roof' | 'timber' | 'screen' | 'facade' | 'plaster' | 'courtGround';
 

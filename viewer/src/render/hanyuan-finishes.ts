@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { random } from '../world/layout';
+import { random } from '../world/layout/layout';
 
 function canvasMap(size: number, srgb = false) {
   const canvas = document.createElement('canvas');

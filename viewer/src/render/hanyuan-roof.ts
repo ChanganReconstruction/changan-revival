@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { random } from '../world/layout';
+import { random } from '../world/layout/layout';
 
 const CERAMIC_FILE = 'hanyuan-ceramic.webp';
 const SIZE = 512;

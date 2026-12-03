@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { MaterialKey, Materials } from './materials';
-import type { PrototypePart } from '../world/architecture';
+import type { PrototypePart } from '../world/architecture/core';
 
 interface Batch {
   geometry: THREE.BufferGeometry;
