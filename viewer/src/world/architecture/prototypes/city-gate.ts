@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { buildLinearWall } from "../components/linear-wall.ts";
 import { getRoofParts, planRoof, type RoofSpec } from "../components/roof-factory.ts";
+import { buildBrickFacing, buildRedWallSkirt } from "../components/wall-finishes.ts";
 
 type GateDimensions = {
     passageWidths: readonly number[];
@@ -50,7 +51,7 @@ const finishes = { earth: finish("#ab8a62"), coping: finish("#b09a7e"), timber: 
 const cube = new THREE.BoxGeometry();
 const column = new THREE.CylinderGeometry(0.46, 0.5, 1, 8);
 
-export function buildCityGate(kind: CityGateKind, dimensions: Partial<GateDimensions> = {}, tileMaterial = finishes.tile) {
+export function buildCityGate(kind: CityGateKind, dimensions: Partial<GateDimensions> = {}, tileMaterial = finishes.tile, { brickFacing = false, passageSkirt = false } = {}) {
     const preset = CITY_GATE_PRESETS[kind];
     const plan = planCityGate(kind, dimensions);
     const gate = new THREE.Group();
@@ -62,7 +63,7 @@ export function buildCityGate(kind: CityGateKind, dimensions: Partial<GateDimens
     tower.position.y = plan.deckY;
     gate.add(base, tower);
 
-    function add(group: THREE.Group, mesh: THREE.Mesh, name: string) {
+    function add<T extends THREE.Mesh>(group: THREE.Group, mesh: T, name: string) {
         mesh.name = name;
         mesh.castShadow = mesh.receiveShadow = true;
         group.add(mesh);
@@ -100,6 +101,25 @@ export function buildCityGate(kind: CityGateKind, dimensions: Partial<GateDimens
         for (const pier of [plan.piers[0], plan.piers.at(-1)!]) {
             box(base, "翼台压边", finishes.coping, pier.width, coping, copingDepth + plan.depth * 0.12, pier.x, plan.deckY - coping);
         }
+    }
+    if (brickFacing) {
+        // One low patch on the outer part of the left pier, pitched to match the earth face.
+        const pier = plan.piers[0];
+        const height = Math.min(1.12, plan.clearance * 0.4);
+        const wing = kind === "axial" ? plan.depth * 0.06 : 0;
+        const batter = (halfDepth(height) - halfDepth(0)) / height;
+        const patch = buildBrickFacing(pier.width * 0.69, height, Math.min(0.055, plan.depth * 0.02), batter);
+        patch.position.set(plan.joins.left, 0, halfDepth(0) + wing);
+        base.add(patch);
+    }
+    if (passageSkirt) {
+        // Paint just one wall of the first passage. Keep the finish inside the opening.
+        const divider = plan.piers[1];
+        const height = Math.min(1.15, plan.clearance * 0.26);
+        const mesh = buildRedWallSkirt(2 * halfDepth(height) * 0.96, height);
+        mesh.rotation.y = -Math.PI / 2;
+        mesh.position.set(divider.x - divider.width / 2 - Math.min(0.003, plan.passages[0].width * 0.001), height / 2, 0);
+        base.add(mesh);
     }
 
     function roof(group: THREE.Group, spec: RoofSpec, y: number) {
